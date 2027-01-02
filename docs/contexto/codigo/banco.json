@@ -17238,7 +17238,7 @@
    ],
    "fks": [],
    "criada_em": "20260108014732_22444765-aa2c-47b2-afb4-f942541d622d.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [
     "crm-db-bridge",
     "expert-chat"

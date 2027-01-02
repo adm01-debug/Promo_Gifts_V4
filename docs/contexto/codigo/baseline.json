@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9737d17ae479692e24aa9f51c5e9c6ecc7c68f9f",
+  "commit": "3ba557b6990aee6f5649395ba6b5caeccb38ce44",
   "branch": "main",
-  "data_commit": "2027-01-02T07:44:33-03:00",
+  "data_commit": "2027-01-02T08:08:06-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "3ba557b6",
+    "data": "2027-01-02",
+    "assunto": "fix(telas): preço ausente, dado simulado e botões sem efeito (E422) (#6266)"
+   },
    {
     "sha": "9737d17a",
     "data": "2027-01-02",
@@ -126,30 +131,25 @@
     "sha": "f916278e",
     "data": "2026-12-31",
     "assunto": "fix(docs): relatório de branches não cita mais caminho de migration inexistente (#6195)"
-   },
-   {
-    "sha": "c7dc67ec",
-    "data": "2026-12-31",
-    "assunto": "fix(security): lista de policies acompanha a regra que está em produção (#6189)"
    }
   ],
-  "arquivos_mudados_7d": 848,
+  "arquivos_mudados_7d": 875,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 566
+    "mudancas": 569
    },
    {
     "pasta": "recovery/src-legacy/src",
     "mudancas": 317
    },
    {
-    "pasta": "src/hooks/products",
-    "mudancas": 207
+    "pasta": "src/components/products",
+    "mudancas": 209
    },
    {
-    "pasta": "src/components/products",
-    "mudancas": 203
+    "pasta": "src/hooks/products",
+    "mudancas": 207
    },
    {
     "pasta": "src/components/quotes",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "src/pages/magazine",
-    "mudancas": 141
+    "mudancas": 139
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -227,7 +227,7 @@
    },
    {
     "arquivo": "src/routes/lazy-pages.ts",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -246,10 +246,6 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/routes/public-routes.tsx",
-    "mudancas": 7
-   },
-   {
     "arquivo": "supabase/baseline/20261224231000_cron_jobs.json",
     "mudancas": 7
    },
@@ -263,6 +259,10 @@
    },
    {
     "arquivo": "src/components/quotes/QuoteValidityDaysField.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/routes/public-routes.tsx",
     "mudancas": 6
    },
    {
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13501,
-  "arquivos_codigo": 6754,
-  "linhas_codigo": 1220089,
+  "arquivos_total": 13510,
+  "arquivos_codigo": 6763,
+  "linhas_codigo": 1220842,
   "rotas": 178,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 227,
   "modulos": 203,
-  "componentes": 1484,
-  "hooks": 810,
+  "componentes": 1486,
+  "hooks": 811,
   "edge_functions": 118,
   "tabelas": 660,
   "migrations": 3499,
   "cron_jobs": 195,
-  "testes": 3234,
+  "testes": 3240,
   "workflows": 97,
   "scripts": 311,
   "docs_md": 1768
@@ -2019,8 +2019,8 @@
    "linhas": 133
   },
   "src/components": {
-   "arquivos": 1808,
-   "linhas": 336863
+   "arquivos": 1813,
+   "linhas": 337307
   },
   "src/config": {
    "arquivos": 1,
@@ -2051,8 +2051,8 @@
    "linhas": 67368
   },
   "src/lib": {
-   "arquivos": 578,
-   "linhas": 83601
+   "arquivos": 581,
+   "linhas": 83880
   },
   "src/logic": {
    "arquivos": 5,
@@ -2063,8 +2063,8 @@
    "linhas": 72
   },
   "src/pages": {
-   "arquivos": 492,
-   "linhas": 102651
+   "arquivos": 493,
+   "linhas": 102681
   },
   "src/routes": {
    "arquivos": 18,
@@ -2426,7 +2426,7 @@
   },
   {
    "arquivo": "src/components/kit-builder/PersonalizationConfig.tsx",
-   "linhas": 1500
+   "linhas": 1501
   },
   {
    "arquivo": "src/lib/rbac/route-matrix.ts",
@@ -2478,7 +2478,7 @@
   },
   {
    "arquivo": "src/components/compare/SupplierComparisonModal.tsx",
-   "linhas": 959
+   "linhas": 962
   },
   {
    "arquivo": "recovery/src-legacy/src/hooks/useMagicUpState.ts",

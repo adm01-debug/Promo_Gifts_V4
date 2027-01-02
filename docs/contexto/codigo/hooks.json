@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 810,
+ "total": 811,
  "hooks": [
   {
    "arquivo": "_resgate/2026-12-14/useSecurityLevels.ts",
@@ -8630,11 +8630,12 @@
     "useRamosAtividade"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_arquivos": [
     "src/components/assistant/SalesAssistantCard.tsx",
     "src/components/assistant/SalesAssistantStates.tsx",
-    "src/hooks/assistant/useSalesAssistantCandidates.ts"
+    "src/hooks/assistant/useSalesAssistantCandidates.ts",
+    "src/lib/pdf/whitelabel-comparison.ts"
    ],
    "coberto_por_testes": 2
   },
@@ -18011,6 +18012,27 @@
     "src/pages/products/product-detail/ProductDetailHero.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/lib/auth/provider-status.ts",
+   "hooks_exportados": [
+    "useGoogleEnabled"
+   ],
+   "linhas": 134,
+   "dominio": "lib/auth",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useEffect",
+    "useState"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/auth/Auth.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/lib/auth/visibility-scope.ts",

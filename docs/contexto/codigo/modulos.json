@@ -91,7 +91,7 @@
   {
    "modulo": "components/__tests__",
    "arquivos": 0,
-   "testes": 1,
+   "testes": 2,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
@@ -1868,13 +1868,13 @@
   },
   {
    "modulo": "components/auth",
-   "arquivos": 7,
+   "arquivos": 8,
    "testes": 2,
-   "linhas": 1169,
+   "linhas": 1186,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 7,
+   "componentes": 8,
    "hooks_locais": [
     "useAccessSecurity",
     "useAuth",
@@ -1967,13 +1967,13 @@
   },
   {
    "modulo": "components/bi",
-   "arquivos": 22,
-   "testes": 2,
-   "linhas": 5035,
+   "arquivos": 23,
+   "testes": 4,
+   "linhas": 5102,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 22,
+   "componentes": 23,
    "hooks_locais": [
     "useA11y",
     "useAIRecommendations",
@@ -4910,7 +4910,7 @@
    "modulo": "components/compare",
    "arquivos": 24,
    "testes": 4,
-   "linhas": 4282,
+   "linhas": 4294,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4957,6 +4957,7 @@
     "useCategoryIcons",
     "useCategoryRanking",
     "useCategorySelection",
+    "useClientBrandSignals",
     "useClientFuzzySearch",
     "useClientMockups",
     "useClientTopProducts",
@@ -5234,7 +5235,6 @@
     "catalog_analytics",
     "categories",
     "category_icons",
-    "companies",
     "crm_deal_items",
     "crm_deals",
     "expert_conversations",
@@ -8213,7 +8213,7 @@
    "modulo": "components/home",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 98,
+   "linhas": 93,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -9337,7 +9337,7 @@
    "modulo": "components/kit-builder",
    "arquivos": 55,
    "testes": 12,
-   "linhas": 11446,
+   "linhas": 11449,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -9886,7 +9886,7 @@
    "modulo": "components/kit-library",
    "arquivos": 9,
    "testes": 4,
-   "linhas": 948,
+   "linhas": 949,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -10662,7 +10662,6 @@
     "collection_items_trash",
     "collections",
     "commemorative_dates",
-    "companies",
     "component_media",
     "connection_test_history",
     "consent_logs",
@@ -12260,7 +12259,6 @@
     "collection_items_trash",
     "collections",
     "commemorative_dates",
-    "companies",
     "component_media",
     "connection_test_history",
     "crm_deal_items",
@@ -13932,7 +13930,7 @@
    "modulo": "components/pricing",
    "arquivos": 21,
    "testes": 5,
-   "linhas": 3433,
+   "linhas": 3442,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -14433,7 +14431,7 @@
    "modulo": "components/products",
    "arquivos": 120,
    "testes": 64,
-   "linhas": 28006,
+   "linhas": 28015,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -17015,7 +17013,7 @@
    "modulo": "components/search",
    "arquivos": 27,
    "testes": 21,
-   "linhas": 6202,
+   "linhas": 6201,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -19949,7 +19947,8 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
-    "components/assistant"
+    "components/assistant",
+    "lib/pdf"
    ],
    "depende_de_modulos": [
     "hooks/crm",
@@ -26723,7 +26722,6 @@
     "lib/kit-builder",
     "lib/kit-library",
     "lib/legal",
-    "lib/pdf",
     "lib/quotes",
     "lib/security",
     "lib/storage",
@@ -26754,7 +26752,7 @@
    "modulo": "lib",
    "arquivos": 65,
    "testes": 1,
-   "linhas": 9462,
+   "linhas": 9463,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -27395,7 +27393,6 @@
     "collection_items_trash",
     "collections",
     "commemorative_dates",
-    "companies",
     "component_media",
     "connection_test_history",
     "crm_deal_items",
@@ -27765,6 +27762,7 @@
     "lib/intelligence",
     "lib/kit-builder",
     "lib/kit-library",
+    "lib/pdf",
     "lib/personalization",
     "lib/quotes",
     "lib/security",
@@ -28086,9 +28084,9 @@
   },
   {
    "modulo": "lib/auth",
-   "arquivos": 21,
-   "testes": 18,
-   "linhas": 2496,
+   "arquivos": 22,
+   "testes": 19,
+   "linhas": 2630,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -28098,6 +28096,7 @@
     "useAuth",
     "useAuthHydrationMetrics",
     "useAuthMFA",
+    "useGoogleEnabled",
     "useLoginAttemptStats",
     "useLoginAttempts",
     "usePasswordResetRequests",
@@ -28109,6 +28108,7 @@
     "useToast"
    ],
    "hooks_definidos": [
+    "useGoogleEnabled",
     "useSalesScope"
    ],
    "edges": [],
@@ -30208,17 +30208,32 @@
   {
    "modulo": "lib/pdf",
    "arquivos": 2,
-   "testes": 0,
-   "linhas": 189,
+   "testes": 1,
+   "linhas": 206,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 0,
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useClientBrandSignals",
+    "useColorSystem",
+    "useCreateRamoAtividade",
+    "useCrmCompanies",
+    "useCrmCompany",
+    "useCrmCompanySelector",
+    "useCrmCustomer",
+    "useCrmInfiniteCompanySelector",
+    "useDeleteRamoAtividade",
+    "useRamoAtividade",
+    "useRamosAtividade",
+    "useRamosAtividadeGroups",
+    "useToggleRamoAtividade",
+    "useUpdateRamoAtividade"
+   ],
    "hooks_definidos": [],
    "edges": [],
    "tabelas": [
-    "companies"
+    "system_kill_switches"
    ],
    "rpcs": [],
    "buckets": [],
@@ -30238,9 +30253,7 @@
    "papeis": [],
    "diretos": {
     "edges": [],
-    "tabelas": [
-     "companies"
-    ],
+    "tabelas": [],
     "rpcs": []
    },
    "importado_por_outros_modulos": [
@@ -30248,10 +30261,11 @@
     "components/pdf"
    ],
    "depende_de_modulos": [
-    "integrations/supabase"
+    "hooks/assistant",
+    "lib",
+    "types"
    ],
    "pacotes_externos": [
-    "@supabase/supabase-js",
     "html2canvas",
     "jspdf"
    ]
@@ -32089,6 +32103,7 @@
     "listitem",
     "manager",
     "menu",
+    "note",
     "option",
     "progressbar",
     "radio",
@@ -34392,7 +34407,7 @@
    "modulo": "pages/auth",
    "arquivos": 12,
    "testes": 9,
-   "linhas": 2905,
+   "linhas": 2900,
    "itens_menu": [
     "Autenticação",
     "Callback SSO",
@@ -34420,6 +34435,7 @@
     "useDebounce",
     "useDevGate",
     "useDeviceDetection",
+    "useGoogleEnabled",
     "useIPValidation",
     "usePasswordBreachCheck",
     "usePasswordResetRequests",
@@ -35018,8 +35034,8 @@
   {
    "modulo": "pages/clients",
    "arquivos": 3,
-   "testes": 0,
-   "linhas": 470,
+   "testes": 1,
+   "linhas": 473,
    "itens_menu": [
     "Clientes",
     "Clientes",
@@ -38806,7 +38822,7 @@
    "modulo": "pages/products",
    "arquivos": 34,
    "testes": 32,
-   "linhas": 8671,
+   "linhas": 8668,
    "itens_menu": [
     "Carrinhos",
     "Carrinhos",
@@ -38882,6 +38898,7 @@
     "useCategoryMinQuantity",
     "useCategoryRanking",
     "useCategorySelection",
+    "useClientBrandSignals",
     "useClientFuzzySearch",
     "useClientMockups",
     "useClientTopProducts",
@@ -39241,7 +39258,6 @@
     "collection_items",
     "collection_items_trash",
     "collections",
-    "companies",
     "component_media",
     "crm_deal_items",
     "crm_deals",
@@ -41464,6 +41480,7 @@
     "useGlobalSearch",
     "useGlobalShortcuts",
     "useGoldSyncStatus",
+    "useGoogleEnabled",
     "useGroupPersonalization",
     "useHasPrintAreas",
     "useHighLimitTelemetry",
@@ -42033,7 +42050,6 @@
     "commemorative_date_colors",
     "commemorative_date_exclusions",
     "commemorative_dates",
-    "companies",
     "component_media",
     "connection_test_history",
     "consent_logs",
@@ -43051,6 +43067,7 @@
     "lib",
     "lib/crm",
     "lib/inventory",
+    "lib/pdf",
     "lib/personalization",
     "lib/products",
     "lib/quotes",

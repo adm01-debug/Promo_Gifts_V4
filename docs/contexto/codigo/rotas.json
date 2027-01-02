@@ -14331,6 +14331,7 @@
     "useContext",
     "useDevGate",
     "useEffect",
+    "useGoogleEnabled",
     "useIPValidation",
     "useId",
     "useImperativeHandle",
@@ -14353,6 +14354,7 @@
     "useAuthHydrationMetrics",
     "useAuthMFA",
     "useDevGate",
+    "useGoogleEnabled",
     "useIPValidation",
     "usePasswordResetRequests",
     "useProductsColorsBatch",
@@ -14380,7 +14382,7 @@
     "main",
     "status"
    ],
-   "arquivos_puxados": 68
+   "arquivos_puxados": 70
   },
   {
    "protegida": false,
@@ -19199,6 +19201,7 @@
     "useCategoryIcons",
     "useCategoryRanking",
     "useCategorySelection",
+    "useClientBrandSignals",
     "useClientFuzzySearch",
     "useClientMockups",
     "useClientTopProducts",
@@ -19517,6 +19520,7 @@
     "useCategoryIcons",
     "useCategoryRanking",
     "useCategorySelection",
+    "useClientBrandSignals",
     "useClientFuzzySearch",
     "useClientMockups",
     "useClientTopProducts",
@@ -19783,7 +19787,6 @@
     "catalog_analytics",
     "categories",
     "category_icons",
-    "companies",
     "crm_deal_items",
     "crm_deals",
     "expert_conversations",
@@ -19874,7 +19877,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 482
+   "arquivos_puxados": 485
   },
   {
    "protegida": false,
@@ -24619,7 +24622,7 @@
     "supervisor",
     "user"
    ],
-   "arquivos_puxados": 494
+   "arquivos_puxados": 495
   },
   {
    "protegida": false,
@@ -27056,6 +27059,7 @@
     "useContext",
     "useDevGate",
     "useEffect",
+    "useGoogleEnabled",
     "useIPValidation",
     "useId",
     "useImperativeHandle",
@@ -27078,6 +27082,7 @@
     "useAuthHydrationMetrics",
     "useAuthMFA",
     "useDevGate",
+    "useGoogleEnabled",
     "useIPValidation",
     "usePasswordResetRequests",
     "useProductsColorsBatch",
@@ -27105,7 +27110,7 @@
     "main",
     "status"
    ],
-   "arquivos_puxados": 68
+   "arquivos_puxados": 70
   },
   {
    "protegida": false,
@@ -39313,7 +39318,8 @@
     "alertdialog",
     "dialog",
     "listbox",
-    "menu"
+    "menu",
+    "note"
    ],
    "arquivos_puxados": 84
   },

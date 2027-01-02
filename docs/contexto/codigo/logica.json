@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 455,
+ "total": 456,
  "por_camada": {
   "api": 4,
   "config": 1,
   "data": 2,
   "integrations": 8,
-  "lib": 353,
+  "lib": 354,
   "python": 15,
   "services": 26,
   "stores": 9,
@@ -917,7 +917,6 @@
     "lib/kit-builder",
     "lib/kit-library",
     "lib/legal",
-    "lib/pdf",
     "lib/quotes",
     "lib/security",
     "lib/storage",
@@ -2016,6 +2015,36 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/auth/provider-status.ts",
+   "camada": "lib",
+   "exports": [
+    "ExternalProviders",
+    "clearExternalProvidersCache",
+    "fetchExternalProviders",
+    "useGoogleEnabled"
+   ],
+   "export_default": null,
+   "linhas": 134,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [
+    "VITE_SUPABASE_ANON_KEY"
+   ],
+   "externos": [
+    "react"
+   ],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "pages/auth"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/auth/rate-limit.ts",
    "camada": "lib",
    "exports": [
@@ -3106,7 +3135,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 32,
+   "usado_por": 33,
    "usado_por_modulos": [
     "components/admin",
     "components/bi",
@@ -3122,6 +3151,7 @@
     "hooks/products",
     "hooks/quotes",
     "hooks/simulation",
+    "lib/pdf",
     "pages/magazine",
     "pages/quotes",
     "pages/system"
@@ -3842,7 +3872,7 @@
     "exportCollectionPDF"
    ],
    "export_default": null,
-   "linhas": 106,
+   "linhas": 107,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -4840,7 +4870,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 52,
+   "usado_por": 73,
    "usado_por_modulos": [
     "components/admin",
     "components/bi",
@@ -4850,12 +4880,17 @@
     "components/favorites",
     "components/home",
     "components/intelligence",
+    "components/kit-builder",
+    "components/kit-library",
     "components/mockup",
+    "components/pricing",
     "components/products",
     "components/quotes",
+    "components/search",
     "components/simulator",
     "hooks/quotes",
     "hooks/simulation",
+    "lib",
     "lib/bi",
     "lib/kit-builder",
     "pages/collections",
@@ -7047,7 +7082,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 342,
+   "usado_por": 343,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -7109,6 +7144,7 @@
     "lib/freight",
     "lib/intelligence",
     "lib/kit-builder",
+    "lib/pdf",
     "lib/personalization",
     "lib/quotes",
     "lib/security",
@@ -7928,15 +7964,12 @@
     "fetchClientBranding"
    ],
    "export_default": null,
-   "linhas": 124,
-   "tabelas": [
-    "companies"
-   ],
+   "linhas": 141,
+   "tabelas": [],
    "rpcs": [],
    "edges": [],
    "env": [],
    "externos": [
-    "@supabase/supabase-js",
     "html2canvas",
     "jspdf"
    ],
@@ -7947,7 +7980,7 @@
    "usado_por_modulos": [
     "components/compare"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {

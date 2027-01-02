@@ -8,7 +8,7 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1121)",
+   "src/components (1123)",
    "src/pages (242)",
    "recovery/src-legacy (100)"
   ],
@@ -18,13 +18,13 @@
    "src/components (90)"
   ],
   "servicos_logica": [
-   "src/lib (353)",
+   "src/lib (354)",
    "src/utils (37)",
    "src/services (26)"
   ],
   "testes": [
    "tests/ (1177)",
-   "co-localizado (__tests__) (1164)",
+   "co-localizado (__tests__) (1170)",
    "e2e/ (642)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1484)"
+  ".tsx (1486)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(telas): preço ausente, dado simulado e botões sem efeito (E422) (#6266)",
    "fix(estoque): mostra sob consulta, próxima chegada e hora do estoque (E571) (#6256)",
    "feat(quotes): validade da proposta editável em tela, inclusive pelo coordenador (E267) (#6252)",
    "fix(singu): ponte do cadastro passa a ser somente leitura (E696) (#6257)",
-   "fix(kit): nome do cliente volta ao PDF do kit (E747) (#6255)",
-   "test(orcamento): prova o faturamento mínimo da gravação no banco, nos totais e no PDF (E223) (#6254)"
+   "fix(kit): nome do cliente volta ao PDF do kit (E747) (#6255)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

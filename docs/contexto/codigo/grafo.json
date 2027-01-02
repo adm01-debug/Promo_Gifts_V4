@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3520,
- "arestas": 13847,
+ "nos": 3523,
+ "arestas": 13880,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -14,7 +14,7 @@
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 599
+   "importado_por": 600
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
@@ -26,7 +26,7 @@
   },
   {
    "arquivo": "src/lib/logger.ts",
-   "importado_por": 356
+   "importado_por": 357
   },
   {
    "arquivo": "src/components/ui/input.tsx",
@@ -34,7 +34,7 @@
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
-   "importado_por": 322
+   "importado_por": 323
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
@@ -78,7 +78,7 @@
   },
   {
    "arquivo": "src/types/product-catalog.ts",
-   "importado_por": 105
+   "importado_por": 106
   },
   {
    "arquivo": "src/lib/db/postgrest.ts",
@@ -109,6 +109,10 @@
    "importado_por": 78
   },
   {
+   "arquivo": "src/lib/format.ts",
+   "importado_por": 78
+  },
+  {
    "arquivo": "src/components/ui/textarea.tsx",
    "importado_por": 76
   },
@@ -135,10 +139,6 @@
   {
    "arquivo": "src/components/ui/tabs.tsx",
    "importado_por": 61
-  },
-  {
-   "arquivo": "src/lib/format.ts",
-   "importado_por": 57
   },
   {
    "arquivo": "src/utils/image-utils.ts",
@@ -626,7 +626,7 @@
   {
    "modulo": "lib",
    "depende_de": 22,
-   "importado_por": 118
+   "importado_por": 119
   },
   {
    "modulo": "components/ui",
@@ -641,7 +641,7 @@
   {
    "modulo": "integrations/supabase",
    "depende_de": 3,
-   "importado_por": 77
+   "importado_por": 76
   },
   {
    "modulo": "hooks/products",
@@ -656,7 +656,7 @@
   {
    "modulo": "types",
    "depende_de": 4,
-   "importado_por": 54
+   "importado_por": 55
   },
   {
    "modulo": "utils",

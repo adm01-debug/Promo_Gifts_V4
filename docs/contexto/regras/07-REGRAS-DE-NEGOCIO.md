@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9737d17ae4` · branch `main` · 2027-01-02 10:46 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3ba557b699` · branch `main` · 2027-01-02 11:09 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3997,9 +3997,13 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   
   ```
+- **valorOuTraco(v: number, fmt: (n: number)** — `src/components/bi/ClientOverview360.tsx`
+  ```
+  string) => (semFonte ? '—' : fmt(v));
+  ```
 - **formatPrice(value: number | null)** — `src/components/calendar/CommemorativeDateProductsPanel.tsx`
   ```
-  if (value === null) return 'sem preço'; return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  if (value === null || value < 0.005) return 'sem preço'; return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   ```
 - **formatCurrency(value: number)** — `src/components/cart/CartUtilComponents.tsx`
   ```
@@ -4273,9 +4277,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   if (isLoading) { return ( <div className="flex items-center justify-center py-8"> <Loader2 className={cn('animate-spin text-primary', compact ? 'h-5 w-5' : 'h-6 w-6')} /> <span className="ml-2 text-sm text-muted-foreground">Carregando preços...</span> </div> ); } if (tiers.length === 0) { return ( <div className={cn('text-center text-muted-foreground', compact ? 'py-8 text-sm' : 'py-8')}> Nenhuma tabela de preços disponível </div> ); } return ( <table className="w-full text-sm"> <thead className …
   ```
-- **formatPrice(price: number)** — `src/components/products/share/MessageTemplates.ts`
+- **priceText(price: number, prefix: string, suffix = '')** — `src/components/products/share/MessageTemplates.ts`
   ```
-  
+  const text = formatProductPrice(price); return text === 'Sob consulta' ? text : `${prefix} ${text}${suffix}`;
   ```
 - **generateColorMessage(product: Product, selectedColors: ProductColor[])** — `src/components/products/share/ShareAllColorsDialog.tsx`
   ```
@@ -5459,11 +5463,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **formatPrice(value: number)** — `src/pages/products/product-match/MatchCards.tsx`
   ```
-  if (typeof value !== 'number' || !Number.isFinite(value)) return 'Sob consulta'; return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
-  ```
-- **formatPrice(value: number)** — `src/pages/products/product-match/ProductSearchPanel.tsx`
-  ```
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return 'Sob consulta'; return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
   ```
 - **formatCurrency(value: number)** — `src/pages/quotes/quote-view/QuoteActionHandlers.ts`
   ```
@@ -6387,7 +6387,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `MIN_SAMPLE` | `3` | `src/hooks/bi/useClientVsIndustry.ts` |
 | `DAYS_WINDOW` | `180` | `src/hooks/bi/useClientVsIndustry.ts` |
 | `DATE_PAGE_SIZE` | `48` | `src/hooks/calendar/useCommemorativeCalendar.ts` |
-| … +641 linhas — lista completa em `context.json` | | |
+| … +643 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -7340,7 +7340,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (28068 testes em 2877 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (28100 testes em 2883 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7644,7 +7644,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/freight-plan/__tests__/FreightPlanCard.test.tsx` | 20 | FreightPlanCard · produto marcado  · sem nenhuma caixa cadastrada (e sem erro de rede) o card não aparece · digitar em outro campo da página não redesenha o card (React.memo) … |
 | `src/components/inventory/__tests__/FutureStockDialog.test.tsx` | 20 | FutureStockDialog — render states · não renderiza conteúdo quando open=false · mostra estado vazio quando não há entradas · renderiza título, badge de contagem e KPIs com dados … |
 | `src/components/inventory/__tests__/VariantStockRowActions.test.tsx` | 20 | VariantStockRowActions · Copiar SKU · copia o SKU da variação no clipboard e emite toast de sucesso · mostra erro profissional se clipboard falhar (sem fallback disponível) · VariantStockRowActions · Carrinho … |
-| … +2577 linhas — lista completa em `context.json` | | |
+| … +2583 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -8084,6 +8084,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | URL assinada expira em 1h: persistir só o caminho (fonte da verdade). | `src/components/admin/users/useUserManagement.ts` |
 | Mesma regra do motivo por produto: com mais de um grupo de cor casado, não | `src/components/assistant/SalesAssistantCard.tsx` |
 | * Máximo teórico da nota: 30 (ramo) + 25 (cor) + 15 (giro) + 12 (novidade) + | `src/components/assistant/SalesAssistantProductRow.tsx` |
+| Extraído de Auth.tsx para o arquivo ficar dentro do limite de linhas. | `src/components/auth/OrDivider.tsx` |
 | que o pai deve automaticamente focar o formulário de e-mail (sem exigir clique). | `src/components/auth/SocialLoginButtons.tsx` |
 | * Botões de login social. Atualmente: somente Google via Supabase Auth nativo. | `src/components/auth/SocialLoginButtons.tsx` |
 | Sucesso: o navegador deve redirecionar. Timers serão limpos pelo unmount/visibilitychange. | `src/components/auth/SocialLoginButtons.tsx` |
@@ -8126,5 +8127,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Ignora o limite de reloads aqui pois é uma ação manual do usuário. | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Preserva tokens auth do supabase para não deslogar; remove apenas chaves de cache de app | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Error message — restrito a usuários `dev` (gate de infra). Não-dev veem apenas a copy amigável acima. */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
-| Retry sem reload (apenas erros de render) */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
-| … +1866 linhas — lista completa em `context.json` | |
+| … +1869 linhas — lista completa em `context.json` | |

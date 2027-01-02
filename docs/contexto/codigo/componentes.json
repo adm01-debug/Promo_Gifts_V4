@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1484,
+ "total": 1486,
  "orfaos": 126,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -5755,7 +5755,7 @@
     "ProductVariationAxesConfig"
    ],
    "export_default": null,
-   "linhas": 409,
+   "linhas": 407,
    "dominio": "components/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -5979,7 +5979,7 @@
     "ProductPriceSection"
    ],
    "export_default": null,
-   "linhas": 206,
+   "linhas": 207,
    "dominio": "components/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -6135,7 +6135,7 @@
     "ProductsManager"
    ],
    "export_default": null,
-   "linhas": 504,
+   "linhas": 505,
    "dominio": "components/admin",
    "hooks_locais": [
     "useProductsManager"
@@ -7699,6 +7699,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/auth/OrDivider.tsx",
+   "exports": [
+    "OrDivider"
+   ],
+   "export_default": null,
+   "linhas": 17,
+   "dominio": "components/auth",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/auth/PasswordStrengthIndicator.tsx",
    "exports": [
     "PasswordStrengthIndicator"
@@ -7790,7 +7804,7 @@
     "BIBriefingMode"
    ],
    "export_default": null,
-   "linhas": 398,
+   "linhas": 408,
    "dominio": "components/bi",
    "hooks_locais": [
     "useClientAffinity",
@@ -7858,7 +7872,7 @@
     "BundleSuggestions"
    ],
    "export_default": null,
-   "linhas": 192,
+   "linhas": 196,
    "dominio": "components/bi",
    "hooks_locais": [
     "useBICategoryFocus",
@@ -7875,7 +7889,7 @@
     "ChurnRiskBanner"
    ],
    "export_default": null,
-   "linhas": 117,
+   "linhas": 118,
    "dominio": "components/bi",
    "hooks_locais": [
     "useChurnRisk",
@@ -7943,7 +7957,7 @@
     "ClientHealthHero"
    ],
    "export_default": null,
-   "linhas": 392,
+   "linhas": 400,
    "dominio": "components/bi",
    "hooks_locais": [
     "useClientAffinity",
@@ -7963,7 +7977,7 @@
     "ClientLookalikes"
    ],
    "export_default": null,
-   "linhas": 189,
+   "linhas": 191,
    "dominio": "components/bi",
    "hooks_locais": [
     "useClientAffinity",
@@ -7982,7 +7996,7 @@
     "ClientOverview360"
    ],
    "export_default": null,
-   "linhas": 190,
+   "linhas": 203,
    "dominio": "components/bi",
    "hooks_locais": [
     "useClientBI"
@@ -8031,7 +8045,7 @@
     "ClientVsIndustryComparison"
    ],
    "export_default": null,
-   "linhas": 272,
+   "linhas": 277,
    "dominio": "components/bi",
    "hooks_locais": [
     "useClientVsIndustry"
@@ -8092,7 +8106,7 @@
     "ExecutiveSummaryButton"
    ],
    "export_default": null,
-   "linhas": 148,
+   "linhas": 160,
    "dominio": "components/bi",
    "hooks_locais": [
     "useClientAffinity",
@@ -8141,6 +8155,20 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/bi/SimulatedDataBadge.tsx",
+   "exports": [
+    "SimulatedDataBadge"
+   ],
+   "export_default": null,
+   "linhas": 12,
+   "dominio": "components/bi",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 5,
    "orfao": false
   },
   {
@@ -9255,7 +9283,7 @@
     "ComparisonMobileView"
    ],
    "export_default": null,
-   "linhas": 142,
+   "linhas": 147,
    "dominio": "components/compare",
    "hooks_locais": [
     "useComparisonScore"
@@ -9410,7 +9438,7 @@
     "OtherSuppliersRow"
    ],
    "export_default": null,
-   "linhas": 81,
+   "linhas": 82,
    "dominio": "components/compare",
    "hooks_locais": [
     "useSupplierComparison"
@@ -9458,7 +9486,7 @@
     "SimilarProductsRail"
    ],
    "export_default": null,
-   "linhas": 90,
+   "linhas": 93,
    "dominio": "components/compare",
    "hooks_locais": [
     "useComparisonStore",
@@ -9503,7 +9531,7 @@
     "SupplierComparisonModal"
    ],
    "export_default": null,
-   "linhas": 959,
+   "linhas": 962,
    "dominio": "components/compare",
    "hooks_locais": [
     "useSupplierComparison"
@@ -10724,7 +10752,7 @@
     "HomeHighlights"
    ],
    "export_default": null,
-   "linhas": 98,
+   "linhas": 93,
    "dominio": "components/home",
    "hooks_locais": [
     "useHomeHighlights"
@@ -12048,7 +12076,7 @@
     "KitPricingCard"
    ],
    "export_default": null,
-   "linhas": 210,
+   "linhas": 211,
    "dominio": "components/kit-builder",
    "hooks_locais": [],
    "tabelas": [],
@@ -12090,7 +12118,7 @@
     "KitAIPromptDialog"
    ],
    "export_default": null,
-   "linhas": 650,
+   "linhas": 651,
    "dominio": "components/kit-builder",
    "hooks_locais": [],
    "tabelas": [],
@@ -12471,7 +12499,7 @@
     "PersonalizationPreview"
    ],
    "export_default": null,
-   "linhas": 1500,
+   "linhas": 1501,
    "dominio": "components/kit-builder",
    "hooks_locais": [
     "useCustomizationPriceReactive",
@@ -12697,7 +12725,7 @@
     "KitTemplatePreviewDialog"
    ],
    "export_default": null,
-   "linhas": 158,
+   "linhas": 159,
    "dominio": "components/kit-library",
    "hooks_locais": [],
    "tabelas": [],
@@ -14487,7 +14515,7 @@
     "QuantityComparisonTable"
    ],
    "export_default": null,
-   "linhas": 310,
+   "linhas": 313,
    "dominio": "components/pricing",
    "hooks_locais": [
     "useCustomizationPriceCalculator"
@@ -14593,7 +14621,7 @@
     "MultiEngravingResult"
    ],
    "export_default": null,
-   "linhas": 371,
+   "linhas": 372,
    "dominio": "components/pricing",
    "hooks_locais": [
     "useCustomizationPriceLegacy"
@@ -14609,7 +14637,7 @@
     "ProductSearch"
    ],
    "export_default": null,
-   "linhas": 156,
+   "linhas": 161,
    "dominio": "components/pricing",
    "hooks_locais": [
     "useExternalProductSearch"
@@ -14811,7 +14839,7 @@
     "ConfigurationPanel"
    ],
    "export_default": null,
-   "linhas": 350,
+   "linhas": 351,
    "dominio": "components/products",
    "hooks_locais": [],
    "tabelas": [],
@@ -14989,7 +15017,7 @@
     "PromoFlixPlayer"
    ],
    "export_default": null,
-   "linhas": 699,
+   "linhas": 703,
    "dominio": "components/products",
    "hooks_locais": [
     "usePromoFlixPlayer"
@@ -15511,7 +15539,7 @@
     "ProductHoverPreview"
    ],
    "export_default": null,
-   "linhas": 146,
+   "linhas": 147,
    "dominio": "components/products",
    "hooks_locais": [
     "useBadgeVisibilityStore",
@@ -16073,7 +16101,7 @@
     "SimilarProducts"
    ],
    "export_default": null,
-   "linhas": 248,
+   "linhas": 246,
    "dominio": "components/products",
    "hooks_locais": [
     "useExternalCategoriesQuery",
@@ -16267,7 +16295,7 @@
     "VariantGridMatrix"
    ],
    "export_default": null,
-   "linhas": 475,
+   "linhas": 476,
    "dominio": "components/products",
    "hooks_locais": [],
    "tabelas": [],
@@ -17673,7 +17701,7 @@
     "GlobalSearch"
    ],
    "export_default": null,
-   "linhas": 481,
+   "linhas": 480,
    "dominio": "components/search",
    "hooks_locais": [],
    "tabelas": [],
@@ -18958,7 +18986,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 599,
+   "usado_por": 600,
    "orfao": false
   },
   {
@@ -21686,11 +21714,12 @@
     "Auth"
    ],
    "export_default": "Auth",
-   "linhas": 890,
+   "linhas": 885,
    "dominio": "pages/auth",
    "hooks_locais": [
     "useAuth",
     "useDevGate",
+    "useGoogleEnabled",
     "useIPValidation",
     "useToast"
    ],
@@ -21896,7 +21925,7 @@
     "ClientDetailPage"
    ],
    "export_default": "ClientDetailPage",
-   "linhas": 107,
+   "linhas": 110,
    "dominio": "pages/clients",
    "hooks_locais": [
     "useClientTopProducts",
@@ -23377,7 +23406,7 @@
     "ProductSearchPanel"
    ],
    "export_default": null,
-   "linhas": 107,
+   "linhas": 104,
    "dominio": "pages/products",
    "hooks_locais": [
     "useDebounce",

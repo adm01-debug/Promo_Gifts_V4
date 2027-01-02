@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9737d17ae479692e24aa9f51c5e9c6ecc7c68f9f",
+  "sha": "3ba557b6990aee6f5649395ba6b5caeccb38ce44",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2027-01-02 10:46 UTC",
-  "files_total": 13434,
-  "code_files": 11095,
-  "code_lines": 1585738
+  "generated_at": "2027-01-02 11:09 UTC",
+  "files_total": 13443,
+  "code_files": 11104,
+  "code_lines": 1586491
  },
  "version": "1.3.2",
- "facts_hash": "92c7ccff61ad695e",
+ "facts_hash": "456dc3656f9de5e0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1216,8 +1216,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4344,
-   ".ts": 3781,
-   ".tsx": 2458,
+   ".ts": 3784,
+   ".tsx": 2464,
    ".mjs": 478,
    ".py": 35,
    ".js": 7
@@ -187208,7 +187208,6 @@
      "cart_templates",
      "catalog_analytics",
      "category_icons",
-     "companies",
      "consent_logs",
      "frontend_telemetry",
      "order_items",
@@ -187249,7 +187248,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 253
+    "deps_count": 258
    },
    {
     "path": "/dashboard",
@@ -187558,7 +187557,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 239
+    "deps_count": 240
    },
    {
     "path": "/ferramentas/bi/comparar",
@@ -193754,7 +193753,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2090,
+  "components_count": 2095,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -198161,6 +198160,10 @@
     "file": "src/hooks/word-magic/useWordMagic.ts"
    },
    {
+    "name": "useGoogleEnabled",
+    "file": "src/lib/auth/provider-status.ts"
+   },
+   {
     "name": "useSalesScope",
     "file": "src/lib/auth/visibility-scope.ts"
    },
@@ -199600,8 +199603,8 @@
   },
   {
    "module": "src/components",
-   "files": 1808,
-   "lines": 336862,
+   "files": 1813,
+   "lines": 337306,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -199761,6 +199764,7 @@
     "src/components/ThemeInitializer.test.tsx",
     "src/components/ThemeInitializer.tsx",
     "src/components/__tests__/cnpj-render.test.tsx",
+    "src/components/__tests__/telas-verdade-e422.test.tsx",
     "src/components/a11y/AccessibilityProvider.tsx",
     "src/components/a11y/AriaLive.tsx",
     "src/components/a11y/VisuallyHidden.tsx",
@@ -199834,8 +199838,7 @@
     "src/components/admin/business-calendar/__tests__/BusinessCalendarManager.test.tsx",
     "src/components/admin/cadastros/SupplierPropertyMappingsTab.tsx",
     "src/components/admin/cadastros/__tests__/SupplierPropertyMappingsTab.test.tsx",
-    "src/components/admin/categoria-revisar/DeparaCoberturaPanel.tsx",
-    "src/components/admin/categoria-revisar/__tests__/DeparaCoberturaPanel.test.tsx"
+    "src/components/admin/categoria-revisar/DeparaCoberturaPanel.tsx"
    ]
   },
   {
@@ -200330,12 +200333,11 @@
   },
   {
    "module": "src/lib",
-   "files": 579,
-   "lines": 83611,
+   "files": 582,
+   "lines": 83890,
    "tables": [
     "...",
     "categories",
-    "companies",
     "consent_logs",
     "frontend_telemetry",
     "kill_switch_hits",
@@ -200545,8 +200547,8 @@
   },
   {
    "module": "src/pages",
-   "files": 492,
-   "lines": 102651,
+   "files": 493,
+   "lines": 102681,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -202689,7 +202691,6 @@
    },
    "companies": {
     "select": [
-     "src/lib/pdf/whitelabel-comparison.ts",
      "supabase/functions/crm-db-bridge/index.ts",
      "supabase/functions/expert-chat/index.ts"
     ],
@@ -205517,8 +205518,6 @@
     "slug"
    ],
    "companies": [
-    "brand_color",
-    "brand_logo_url",
     "cidade",
     "cnpj",
     "estado",
@@ -205527,7 +205526,6 @@
     "is_customer",
     "is_supplier",
     "logo_url",
-    "name",
     "nome_fantasia",
     "ramo_atividade",
     "razao_social",
@@ -208586,6 +208584,7 @@
     "e2e/helpers/require-env-base-url.ts",
     "scripts/e2e-check-stock-seed.mjs",
     "src/integrations/supabase/client.ts",
+    "src/lib/auth/provider-status.ts",
     "tests/security/rls-validation.test.ts"
    ],
    "VITE_SUPABASE_PROJECT_ID": [
@@ -211631,6 +211630,42 @@
     "column": "max_cores"
    },
    {
+    "table": "query_telemetry",
+    "column": "cache_hit"
+   },
+   {
+    "table": "tabela_preco_gravacao_oficial_faixa",
+    "column": "prazo_dias"
+   },
+   {
+    "table": "tabela_preco_gravacao_oficial_faixa",
+    "column": "quantidade_maxima"
+   },
+   {
+    "table": "tabela_preco_gravacao_oficial_faixa",
+    "column": "quantidade_minima"
+   },
+   {
+    "table": "tabela_preco_gravacao_oficial_faixa",
+    "column": "tabela_preco_gravacao_id"
+   },
+   {
+    "table": "users",
+    "column": "is_active"
+   },
+   {
+    "table": "users",
+    "column": "is_vendedor"
+   },
+   {
+    "table": "product_category_assignments",
+    "column": "category_id"
+   },
+   {
+    "table": "product_category_assignments",
+    "column": "product_id"
+   },
+   {
     "table": "companies",
     "column": "cidade"
    },
@@ -211677,42 +211712,6 @@
    {
     "table": "companies",
     "column": "website"
-   },
-   {
-    "table": "query_telemetry",
-    "column": "cache_hit"
-   },
-   {
-    "table": "tabela_preco_gravacao_oficial_faixa",
-    "column": "prazo_dias"
-   },
-   {
-    "table": "tabela_preco_gravacao_oficial_faixa",
-    "column": "quantidade_maxima"
-   },
-   {
-    "table": "tabela_preco_gravacao_oficial_faixa",
-    "column": "quantidade_minima"
-   },
-   {
-    "table": "tabela_preco_gravacao_oficial_faixa",
-    "column": "tabela_preco_gravacao_id"
-   },
-   {
-    "table": "users",
-    "column": "is_active"
-   },
-   {
-    "table": "users",
-    "column": "is_vendedor"
-   },
-   {
-    "table": "product_category_assignments",
-    "column": "category_id"
-   },
-   {
-    "table": "product_category_assignments",
-    "column": "product_id"
    },
    {
     "table": "notification_templates",
@@ -225854,6 +225853,10 @@
     "text": "* Máximo teórico da nota: 30 (ramo) + 25 (cor) + 15 (giro) + 12 (novidade) +"
    },
    {
+    "file": "src/components/auth/OrDivider.tsx",
+    "text": "Extraído de Auth.tsx para o arquivo ficar dentro do limite de linhas."
+   },
+   {
     "file": "src/components/auth/SocialLoginButtons.tsx",
     "text": "que o pai deve automaticamente focar o formulário de e-mail (sem exigir clique)."
    },
@@ -229504,6 +229507,14 @@
    {
     "file": "src/lib/auth/post-login-redirect.ts",
     "text": "Deve começar com `/` mas não `//` (protocol-relative) nem `/\\` (Windows-style)"
+   },
+   {
+    "file": "src/lib/auth/provider-status.ts",
+    "text": "* Regra: em qualquer falha de leitura (rede, 4xx, timeout, corpo inesperado),"
+   },
+   {
+    "file": "src/lib/auth/provider-status.ts",
+    "text": "* Somente para testes: limpa o cache de sessão. */"
    },
    {
     "file": "src/lib/auth/safeAuthCall.ts",
@@ -260214,6 +260225,16 @@
     "value": "60"
    },
    {
+    "file": "src/lib/auth/provider-status.ts",
+    "name": "CACHE_TTL_MS",
+    "value": "5"
+   },
+   {
+    "file": "src/lib/auth/provider-status.ts",
+    "name": "FETCH_TIMEOUT_MS",
+    "value": "4"
+   },
+   {
     "file": "src/lib/auth/rate-limit.ts",
     "name": "MAX_ATTEMPTS",
     "value": "5"
@@ -277933,10 +277954,16 @@
     "body": ""
    },
    {
+    "file": "src/components/bi/ClientOverview360.tsx",
+    "name": "valorOuTraco",
+    "params": "v: number, fmt: (n: number",
+    "body": "string) => (semFonte ? '—' : fmt(v));"
+   },
+   {
     "file": "src/components/calendar/CommemorativeDateProductsPanel.tsx",
     "name": "formatPrice",
     "params": "value: number | null",
-    "body": "if (value === null) return 'sem preço'; return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });"
+    "body": "if (value === null || value < 0.005) return 'sem preço'; return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });"
    },
    {
     "file": "src/components/cart/CartUtilComponents.tsx",
@@ -278348,9 +278375,9 @@
    },
    {
     "file": "src/components/products/share/MessageTemplates.ts",
-    "name": "formatPrice",
-    "params": "price: number",
-    "body": ""
+    "name": "priceText",
+    "params": "price: number, prefix: string, suffix = ''",
+    "body": "const text = formatProductPrice(price); return text === 'Sob consulta' ? text : `${prefix} ${text}${suffix}`;"
    },
    {
     "file": "src/components/products/share/ShareAllColorsDialog.tsx",
@@ -280126,13 +280153,7 @@
     "file": "src/pages/products/product-match/MatchCards.tsx",
     "name": "formatPrice",
     "params": "value: number",
-    "body": "if (typeof value !== 'number' || !Number.isFinite(value)) return 'Sob consulta'; return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);"
-   },
-   {
-    "file": "src/pages/products/product-match/ProductSearchPanel.tsx",
-    "name": "formatPrice",
-    "params": "value: number",
-    "body": "return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);"
+    "body": "if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return 'Sob consulta'; return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);"
    },
    {
     "file": "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
@@ -296103,6 +296124,30 @@
     "name": "omite bloco de CNPJ quando ausente"
    },
    {
+    "file": "src/components/__tests__/telas-verdade-e422.test.tsx",
+    "name": "E422 — preço ausente nunca vira R$ 0,00"
+   },
+   {
+    "file": "src/components/__tests__/telas-verdade-e422.test.tsx",
+    "name": "destaques da home mostram "
+   },
+   {
+    "file": "src/components/__tests__/telas-verdade-e422.test.tsx",
+    "name": "mensagem ao cliente com preço %s diz "
+   },
+   {
+    "file": "src/components/__tests__/telas-verdade-e422.test.tsx",
+    "name": "E422 — botão visível tem efeito"
+   },
+   {
+    "file": "src/components/__tests__/telas-verdade-e422.test.tsx",
+    "name": "tamanhos sugeridos do admin são informação, não botão"
+   },
+   {
+    "file": "src/components/__tests__/telas-verdade-e422.test.tsx",
+    "name": "player: "
+   },
+   {
     "file": "src/components/admin/__tests__/CapacityForecastCard.test.tsx",
     "name": "CapacityForecastCard"
    },
@@ -299307,6 +299352,22 @@
     "name": "unmount remove o widget"
    },
    {
+    "file": "src/components/bi/__tests__/ClientHealthHero.simulado.test.tsx",
+    "name": "ClientHealthHero — aviso de dados simulados"
+   },
+   {
+    "file": "src/components/bi/__tests__/ClientHealthHero.simulado.test.tsx",
+    "name": "mostra o selo quando afinidade e categorias vêm do mock"
+   },
+   {
+    "file": "src/components/bi/__tests__/ClientHealthHero.simulado.test.tsx",
+    "name": "mostra o selo quando só uma das duas fontes vem do mock"
+   },
+   {
+    "file": "src/components/bi/__tests__/ClientHealthHero.simulado.test.tsx",
+    "name": "não mostra o selo quando as duas fontes têm dados reais"
+   },
+   {
     "file": "src/components/bi/__tests__/ClientOverview360.refetch.test.tsx",
     "name": "ClientOverview360 — refetch em segundo plano falha (QueryClient real)"
    },
@@ -299324,7 +299385,31 @@
    },
    {
     "file": "src/components/bi/__tests__/ClientOverview360.test.tsx",
-    "name": "cliente sem pedidos mostra "
+    "name": "cliente sem pedidos aponta o Promo Champions como fonte (E066)"
+   },
+   {
+    "file": "src/components/bi/__tests__/ClientOverview360.test.tsx",
+    "name": "cliente sem pedidos não exibe R$ 0,00 como se fosse valor medido (E066)"
+   },
+   {
+    "file": "src/components/bi/__tests__/avisos-dados-simulados.test.tsx",
+    "name": "E422 — dado simulado do BI sempre avisado"
+   },
+   {
+    "file": "src/components/bi/__tests__/avisos-dados-simulados.test.tsx",
+    "name": "%s avisa quando o dado é simulado"
+   },
+   {
+    "file": "src/components/bi/__tests__/avisos-dados-simulados.test.tsx",
+    "name": "%s não avisa quando o dado é real"
+   },
+   {
+    "file": "src/components/bi/__tests__/avisos-dados-simulados.test.tsx",
+    "name": "o resumo copiado leva o aviso junto"
+   },
+   {
+    "file": "src/components/bi/__tests__/avisos-dados-simulados.test.tsx",
+    "name": "alerta de churn não usa categoria de exemplo"
    },
    {
     "file": "src/components/cart/__tests__/CartHeaderButton.delete.test.tsx",
@@ -324244,6 +324329,10 @@
    },
    {
     "file": "src/lib/__tests__/format.test.ts",
+    "name": "não arredonda preço ínfimo para R$ 0,00 e mantém o mínimo de um centavo"
+   },
+   {
+    "file": "src/lib/__tests__/format.test.ts",
     "name": "trata preço ausente (0, nulo, indefinido, NaN, negativo) como "
    },
    {
@@ -326217,6 +326306,34 @@
    {
     "file": "src/lib/auth/__tests__/post-login-redirect.test.ts",
     "name": "nao reconhece rotas normais como auth"
+   },
+   {
+    "file": "src/lib/auth/__tests__/provider-status.test.ts",
+    "name": "fetchExternalProviders (E049)"
+   },
+   {
+    "file": "src/lib/auth/__tests__/provider-status.test.ts",
+    "name": "provedor desligado → google false"
+   },
+   {
+    "file": "src/lib/auth/__tests__/provider-status.test.ts",
+    "name": "provedor ligado → google true"
+   },
+   {
+    "file": "src/lib/auth/__tests__/provider-status.test.ts",
+    "name": "falha de leitura (rede) → google false, nunca promete provedor"
+   },
+   {
+    "file": "src/lib/auth/__tests__/provider-status.test.ts",
+    "name": "resposta HTTP de erro → google false"
+   },
+   {
+    "file": "src/lib/auth/__tests__/provider-status.test.ts",
+    "name": "corpo sem external → google false"
+   },
+   {
+    "file": "src/lib/auth/__tests__/provider-status.test.ts",
+    "name": "segunda leitura usa o cache da sessão (uma requisição só)"
    },
    {
     "file": "src/lib/auth/__tests__/resolve-redirect-target.test.ts",
@@ -331809,6 +331926,30 @@
    {
     "file": "src/lib/payments/__tests__/order-payment-simulator.test.ts",
     "name": "é idempotente em tentativas repetidas (mesmo attemptId)"
+   },
+   {
+    "file": "src/lib/pdf/__tests__/whitelabel-comparison.marca.test.ts",
+    "name": "fetchClientBranding (E048)"
+   },
+   {
+    "file": "src/lib/pdf/__tests__/whitelabel-comparison.marca.test.ts",
+    "name": "sem cliente escolhido não consulta o CRM"
+   },
+   {
+    "file": "src/lib/pdf/__tests__/whitelabel-comparison.marca.test.ts",
+    "name": "traz nome, logo e a primeira cor da marca do CRM"
+   },
+   {
+    "file": "src/lib/pdf/__tests__/whitelabel-comparison.marca.test.ts",
+    "name": "lê cores_marca quando brand_colors está vazio"
+   },
+   {
+    "file": "src/lib/pdf/__tests__/whitelabel-comparison.marca.test.ts",
+    "name": "empresa sem nenhum dado de marca devolve null (PDF neutro)"
+   },
+   {
+    "file": "src/lib/pdf/__tests__/whitelabel-comparison.marca.test.ts",
+    "name": "ponte do CRM fora do ar não derruba a exportação"
    },
    {
     "file": "src/lib/pricing/__tests__/supplierCostTier.test.ts",
@@ -337413,6 +337554,14 @@
    {
     "file": "src/pages/auth/__tests__/postLoginGuards.test.ts",
     "name": "falha ao gravar consentimento nao bloqueia o login"
+   },
+   {
+    "file": "src/pages/clients/__tests__/ClientDetailPage.pedidos-champions.test.tsx",
+    "name": "ClientDetailPage — histórico de pedidos sem fonte (E066)"
+   },
+   {
+    "file": "src/pages/clients/__tests__/ClientDetailPage.pedidos-champions.test.tsx",
+    "name": "sem pedidos locais, aponta o Promo Champions em vez de "
    },
    {
     "file": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
@@ -528608,6 +528757,51 @@
    },
    {
     "kind": "coluna",
+    "msg": "coluna `cache_hit` usada no código não existe no schema de `query_telemetry`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `prazo_dias` usada no código não existe no schema de `tabela_preco_gravacao_oficial_faixa`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `quantidade_maxima` usada no código não existe no schema de `tabela_preco_gravacao_oficial_faixa`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `quantidade_minima` usada no código não existe no schema de `tabela_preco_gravacao_oficial_faixa`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `tabela_preco_gravacao_id` usada no código não existe no schema de `tabela_preco_gravacao_oficial_faixa`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `is_active` usada no código não existe no schema de `users`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `is_vendedor` usada no código não existe no schema de `users`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `category_id` usada no código não existe no schema de `product_category_assignments`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `product_id` usada no código não existe no schema de `product_category_assignments`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
     "msg": "coluna `cidade` usada no código não existe no schema de `companies`",
     "where": []
    },
@@ -528664,51 +528858,6 @@
    {
     "kind": "coluna",
     "msg": "coluna `website` usada no código não existe no schema de `companies`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `cache_hit` usada no código não existe no schema de `query_telemetry`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `prazo_dias` usada no código não existe no schema de `tabela_preco_gravacao_oficial_faixa`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `quantidade_maxima` usada no código não existe no schema de `tabela_preco_gravacao_oficial_faixa`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `quantidade_minima` usada no código não existe no schema de `tabela_preco_gravacao_oficial_faixa`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `tabela_preco_gravacao_id` usada no código não existe no schema de `tabela_preco_gravacao_oficial_faixa`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `is_active` usada no código não existe no schema de `users`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `is_vendedor` usada no código não existe no schema de `users`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `category_id` usada no código não existe no schema de `product_category_assignments`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `product_id` usada no código não existe no schema de `product_category_assignments`",
     "where": []
    },
    {
@@ -561020,6 +561169,19 @@
     "omite bloco de CNPJ quando ausente"
    ]
   },
+  "src/components/__tests__/telas-verdade-e422.test.tsx": {
+   "path": "src/components/__tests__/telas-verdade-e422.test.tsx",
+   "lines": 79,
+   "is_test": true,
+   "tests": [
+    "E422 — preço ausente nunca vira R$ 0,00",
+    "destaques da home mostram ",
+    "mensagem ao cliente com preço %s diz ",
+    "E422 — botão visível tem efeito",
+    "tamanhos sugeridos do admin são informação, não botão",
+    "player: "
+   ]
+  },
   "src/components/a11y/AccessibilityProvider.tsx": {
    "path": "src/components/a11y/AccessibilityProvider.tsx",
    "lines": 250,
@@ -561876,7 +562038,7 @@
   },
   "src/components/admin/ProductsManager.tsx": {
    "path": "src/components/admin/ProductsManager.tsx",
-   "lines": 504,
+   "lines": 505,
    "exports": [
     "function ProductsManager"
    ],
@@ -567038,7 +567200,7 @@
   },
   "src/components/admin/products/ProductVariationAxesConfig.tsx": {
    "path": "src/components/admin/products/ProductVariationAxesConfig.tsx",
-   "lines": 409,
+   "lines": 407,
    "exports": [
     "function ProductVariationAxesConfig"
    ],
@@ -568433,7 +568595,7 @@
   },
   "src/components/admin/products/sections/ProductPriceSection.tsx": {
    "path": "src/components/admin/products/sections/ProductPriceSection.tsx",
-   "lines": 206,
+   "lines": 207,
    "exports": [
     "function ProductPriceSection"
    ],
@@ -571916,6 +572078,17 @@
    ],
    "doc": "LegalFooter usa <a> nativo para abrir os links legais em nova aba, preservando o estado do formulário de login. Não usar <Link> aqui."
   },
+  "src/components/auth/OrDivider.tsx": {
+   "path": "src/components/auth/OrDivider.tsx",
+   "lines": 17,
+   "exports": [
+    "function OrDivider"
+   ],
+   "rule_comments": [
+    "Extraído de Auth.tsx para o arquivo ficar dentro do limite de linhas."
+   ],
+   "doc": "Divisor \"ou\" entre o login social e o formulário de e-mail/senha. Extraído de Auth.tsx para o arquivo ficar dentro do limite de linhas."
+  },
   "src/components/auth/PasswordStrengthIndicator.tsx": {
    "path": "src/components/auth/PasswordStrengthIndicator.tsx",
    "lines": 190,
@@ -572103,7 +572276,7 @@
   },
   "src/components/bi/BIBriefingMode.tsx": {
    "path": "src/components/bi/BIBriefingMode.tsx",
-   "lines": 398,
+   "lines": 408,
    "exports": [
     "function BIBriefingMode"
    ],
@@ -572148,7 +572321,7 @@
   },
   "src/components/bi/BundleSuggestions.tsx": {
    "path": "src/components/bi/BundleSuggestions.tsx",
-   "lines": 192,
+   "lines": 196,
    "exports": [
     "function BundleSuggestions"
    ],
@@ -572162,7 +572335,7 @@
   },
   "src/components/bi/ChurnRiskBanner.tsx": {
    "path": "src/components/bi/ChurnRiskBanner.tsx",
-   "lines": 117,
+   "lines": 118,
    "exports": [
     "function ChurnRiskBanner"
    ],
@@ -572269,7 +572442,7 @@
   },
   "src/components/bi/ClientHealthHero.tsx": {
    "path": "src/components/bi/ClientHealthHero.tsx",
-   "lines": 392,
+   "lines": 400,
    "exports": [
     "function ClientHealthHero"
    ],
@@ -572280,7 +572453,7 @@
   },
   "src/components/bi/ClientLookalikes.tsx": {
    "path": "src/components/bi/ClientLookalikes.tsx",
-   "lines": 189,
+   "lines": 191,
    "exports": [
     "function ClientLookalikes"
    ],
@@ -572297,14 +572470,21 @@
   },
   "src/components/bi/ClientOverview360.tsx": {
    "path": "src/components/bi/ClientOverview360.tsx",
-   "lines": 190,
+   "lines": 203,
    "exports": [
     "function ClientOverview360"
    ],
    "errors": [
     ">\n          <AlertTriangle className="
    ],
-   "doc": "ClientOverview360 — KPIs (LTV, ticket médio, última compra) com toggle \"Trimestre atual vs anterior\"."
+   "doc": "ClientOverview360 — KPIs (LTV, ticket médio, última compra) com toggle \"Trimestre atual vs anterior\".",
+   "calc_fns": [
+    {
+     "name": "valorOuTraco",
+     "params": "v: number, fmt: (n: number",
+     "body": "string) => (semFonte ? '—' : fmt(v));"
+    }
+   ]
   },
   "src/components/bi/ClientSeasonalityHeatmap.tsx": {
    "path": "src/components/bi/ClientSeasonalityHeatmap.tsx",
@@ -572331,7 +572511,7 @@
   },
   "src/components/bi/ClientVsIndustryComparison.tsx": {
    "path": "src/components/bi/ClientVsIndustryComparison.tsx",
-   "lines": 272,
+   "lines": 277,
    "exports": [
     "function ClientVsIndustryComparison"
    ],
@@ -572377,7 +572557,7 @@
   },
   "src/components/bi/ExecutiveSummaryButton.tsx": {
    "path": "src/components/bi/ExecutiveSummaryButton.tsx",
-   "lines": 148,
+   "lines": 160,
    "exports": [
     "function ExecutiveSummaryButton"
    ],
@@ -572406,6 +572586,30 @@
    ],
    "doc": "IndustryTrendingProducts — Zona 3: tendências do setor (cross-vendedor). Sprint 2: gap analysis (\"cliente já compra?\") + filtro \"só oportunidades\" + top 3 oportunidades como hero cards com projeção de receita."
   },
+  "src/components/bi/SimulatedDataBadge.tsx": {
+   "path": "src/components/bi/SimulatedDataBadge.tsx",
+   "lines": 12,
+   "exports": [
+    "function SimulatedDataBadge"
+   ]
+  },
+  "src/components/bi/__tests__/ClientHealthHero.simulado.test.tsx": {
+   "path": "src/components/bi/__tests__/ClientHealthHero.simulado.test.tsx",
+   "lines": 95,
+   "is_test": true,
+   "params": [
+    {
+     "name": "SELO",
+     "value": "'Dados simulados (cliente sem histórico)'"
+    }
+   ],
+   "tests": [
+    "ClientHealthHero — aviso de dados simulados",
+    "mostra o selo quando afinidade e categorias vêm do mock",
+    "mostra o selo quando só uma das duas fontes vem do mock",
+    "não mostra o selo quando as duas fontes têm dados reais"
+   ]
+  },
   "src/components/bi/__tests__/ClientOverview360.refetch.test.tsx": {
    "path": "src/components/bi/__tests__/ClientOverview360.refetch.test.tsx",
    "lines": 54,
@@ -572420,7 +572624,7 @@
   },
   "src/components/bi/__tests__/ClientOverview360.test.tsx": {
    "path": "src/components/bi/__tests__/ClientOverview360.test.tsx",
-   "lines": 46,
+   "lines": 54,
    "is_test": true,
    "errors": [
     ")).toHaveTextContent("
@@ -572428,7 +572632,20 @@
    "tests": [
     "ClientOverview360",
     "erro ao carregar pedidos não mostra zeros nem ",
-    "cliente sem pedidos mostra "
+    "cliente sem pedidos aponta o Promo Champions como fonte (E066)",
+    "cliente sem pedidos não exibe R$ 0,00 como se fosse valor medido (E066)"
+   ]
+  },
+  "src/components/bi/__tests__/avisos-dados-simulados.test.tsx": {
+   "path": "src/components/bi/__tests__/avisos-dados-simulados.test.tsx",
+   "lines": 150,
+   "is_test": true,
+   "tests": [
+    "E422 — dado simulado do BI sempre avisado",
+    "%s avisa quando o dado é simulado",
+    "%s não avisa quando o dado é real",
+    "o resumo copiado leva o aviso junto",
+    "alerta de churn não usa categoria de exemplo"
    ]
   },
   "src/components/calendar/CommemorativeDateProductsPanel.tsx": {
@@ -572443,7 +572660,7 @@
     {
      "name": "formatPrice",
      "params": "value: number | null",
-     "body": "if (value === null) return 'sem preço'; return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });"
+     "body": "if (value === null || value < 0.005) return 'sem preço'; return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });"
     }
    ]
   },
@@ -574054,7 +574271,7 @@
   },
   "src/components/compare/ComparisonMobileView.tsx": {
    "path": "src/components/compare/ComparisonMobileView.tsx",
-   "lines": 142,
+   "lines": 147,
    "exports": [
     "function ComparisonMobileView"
    ],
@@ -574184,7 +574401,7 @@
   },
   "src/components/compare/OtherSuppliersRow.tsx": {
    "path": "src/components/compare/OtherSuppliersRow.tsx",
-   "lines": 81,
+   "lines": 82,
    "exports": [
     "function OtherSuppliersRow"
    ],
@@ -574237,7 +574454,7 @@
   },
   "src/components/compare/SimilarProductsRail.tsx": {
    "path": "src/components/compare/SimilarProductsRail.tsx",
-   "lines": 90,
+   "lines": 93,
    "exports": [
     "function SimilarProductsRail"
    ],
@@ -574283,7 +574500,7 @@
   },
   "src/components/compare/SupplierComparisonModal.tsx": {
    "path": "src/components/compare/SupplierComparisonModal.tsx",
-   "lines": 959,
+   "lines": 962,
    "exports": [
     "function SupplierComparisonModal"
    ],
@@ -576430,7 +576647,7 @@
   },
   "src/components/home/HomeHighlights.tsx": {
    "path": "src/components/home/HomeHighlights.tsx",
-   "lines": 98,
+   "lines": 93,
    "exports": [
     "function HomeHighlights"
    ]
@@ -578985,7 +579202,7 @@
   },
   "src/components/kit-builder/KitAIPromptDialog.tsx": {
    "path": "src/components/kit-builder/KitAIPromptDialog.tsx",
-   "lines": 650,
+   "lines": 651,
    "exports": [
     "function buildAlternativeTitle",
     "function mapKitAiErrorMessage",
@@ -579323,7 +579540,7 @@
   },
   "src/components/kit-builder/PersonalizationConfig.tsx": {
    "path": "src/components/kit-builder/PersonalizationConfig.tsx",
-   "lines": 1500,
+   "lines": 1501,
    "exports": [
     "function reconcilePersonalizationForArea",
     "interface FlatTechnique",
@@ -579682,7 +579899,7 @@
   },
   "src/components/kit-builder/kit-summary/KitPricingCard.tsx": {
    "path": "src/components/kit-builder/kit-summary/KitPricingCard.tsx",
-   "lines": 210,
+   "lines": 211,
    "exports": [
     "function KitPricingCard"
    ]
@@ -579869,7 +580086,7 @@
   },
   "src/components/kit-library/KitTemplatePreviewDialog.tsx": {
    "path": "src/components/kit-library/KitTemplatePreviewDialog.tsx",
-   "lines": 158,
+   "lines": 159,
    "exports": [
     "function KitTemplatePreviewDialog"
    ],
@@ -583984,7 +584201,7 @@
   },
   "src/components/pricing/calculator/QuantityComparisonTable.tsx": {
    "path": "src/components/pricing/calculator/QuantityComparisonTable.tsx",
-   "lines": 310,
+   "lines": 313,
    "exports": [
     "function QuantityComparisonTable"
    ],
@@ -584145,7 +584362,7 @@
   },
   "src/components/pricing/simulator/MultiEngravingResult.tsx": {
    "path": "src/components/pricing/simulator/MultiEngravingResult.tsx",
-   "lines": 371,
+   "lines": 372,
    "exports": [
     "function MultiEngravingResult"
    ],
@@ -584170,7 +584387,7 @@
   },
   "src/components/pricing/simulator/ProductSearch.tsx": {
    "path": "src/components/pricing/simulator/ProductSearch.tsx",
-   "lines": 156,
+   "lines": 161,
    "exports": [
     "function ProductSearch"
    ]
@@ -585048,7 +585265,7 @@
   },
   "src/components/products/ProductHoverPreview.tsx": {
    "path": "src/components/products/ProductHoverPreview.tsx",
-   "lines": 146,
+   "lines": 147,
    "exports": [
     "function ProductHoverPreview"
    ],
@@ -585533,7 +585750,7 @@
   },
   "src/components/products/SimilarProducts.tsx": {
    "path": "src/components/products/SimilarProducts.tsx",
-   "lines": 248,
+   "lines": 246,
    "exports": [
     "function SimilarProducts"
    ],
@@ -585631,7 +585848,7 @@
   },
   "src/components/products/VariantGridMatrix.tsx": {
    "path": "src/components/products/VariantGridMatrix.tsx",
-   "lines": 475,
+   "lines": 476,
    "exports": [
     "interface VariantGridItem",
     "interface BulkAction",
@@ -586571,7 +586788,7 @@
   },
   "src/components/products/customization/ConfigurationPanel.tsx": {
    "path": "src/components/products/customization/ConfigurationPanel.tsx",
-   "lines": 350,
+   "lines": 351,
    "exports": [
     "function ConfigurationPanel"
    ],
@@ -586918,7 +587135,7 @@
   },
   "src/components/products/gallery/PromoFlixPlayer.tsx": {
    "path": "src/components/products/gallery/PromoFlixPlayer.tsx",
-   "lines": 699,
+   "lines": 703,
    "exports": [
     "function PromoFlixPlayer"
    ],
@@ -587066,7 +587283,7 @@
   },
   "src/components/products/share/MessageTemplates.ts": {
    "path": "src/components/products/share/MessageTemplates.ts",
-   "lines": 89,
+   "lines": 93,
    "exports": [
     "type TemplateKey",
     "interface MessageTemplate",
@@ -587080,9 +587297,9 @@
    ],
    "calc_fns": [
     {
-     "name": "formatPrice",
-     "params": "price: number",
-     "body": ""
+     "name": "priceText",
+     "params": "price: number, prefix: string, suffix = ''",
+     "body": "const text = formatProductPrice(price); return text === 'Sob consulta' ? text : `${prefix} ${text}${suffix}`;"
     }
    ]
   },
@@ -590047,7 +590264,7 @@
   },
   "src/components/search/GlobalSearch.tsx": {
    "path": "src/components/search/GlobalSearch.tsx",
-   "lines": 481,
+   "lines": 480,
    "exports": [
     "function GlobalSearch"
    ],
@@ -617009,7 +617226,7 @@
   },
   "src/lib/export-collection-pdf.ts": {
    "path": "src/lib/export-collection-pdf.ts",
-   "lines": 106,
+   "lines": 107,
    "exports": [
     "function exportCollectionPDF"
    ],
@@ -618275,11 +618492,12 @@
   },
   "src/lib/__tests__/format.test.ts": {
    "path": "src/lib/__tests__/format.test.ts",
-   "lines": 20,
+   "lines": 26,
    "is_test": true,
    "tests": [
     "formatProductPrice",
     "formata preço positivo em BRL",
+    "não arredonda preço ínfimo para R$ 0,00 e mantém o mínimo de um centavo",
     "trata preço ausente (0, nulo, indefinido, NaN, negativo) como ",
     "usa o formatador informado quando o preço é positivo"
    ]
@@ -619760,6 +619978,36 @@
    ],
    "doc": "Persistência do destino pós-login. Usado quando o usuário tenta acessar uma rota privada sem sessão (ProtectedRoute) ou quando faz login social (OAuth round-trip perde o `location.state`). Guardamos em `sessionStorage` o caminho desejado e consumimos depois do login. Regras de segurança: - Só aceita …"
   },
+  "src/lib/auth/provider-status.ts": {
+   "path": "src/lib/auth/provider-status.ts",
+   "lines": 134,
+   "exports": [
+    "interface ExternalProviders",
+    "function fetchExternalProviders",
+    "function clearExternalProvidersCache",
+    "function useGoogleEnabled"
+   ],
+   "env": [
+    "VITE_SUPABASE_ANON_KEY"
+   ],
+   "params": [
+    {
+     "name": "CACHE_TTL_MS",
+     "value": "5"
+    },
+    {
+     "name": "FETCH_TIMEOUT_MS",
+     "value": "4"
+    }
+   ],
+   "rule_comments": [
+    "* Regra: em qualquer falha de leitura (rede, 4xx, timeout, corpo inesperado),",
+    "* Somente para testes: limpa o cache de sessão. */"
+   ],
+   "hooks": [
+    "useGoogleEnabled"
+   ]
+  },
   "src/lib/auth/rate-limit.ts": {
    "path": "src/lib/auth/rate-limit.ts",
    "lines": 77,
@@ -620152,6 +620400,20 @@
     "isAuthRoutePath",
     "reconhece rotas de autenticacao",
     "nao reconhece rotas normais como auth"
+   ]
+  },
+  "src/lib/auth/__tests__/provider-status.test.ts": {
+   "path": "src/lib/auth/__tests__/provider-status.test.ts",
+   "lines": 59,
+   "is_test": true,
+   "tests": [
+    "fetchExternalProviders (E049)",
+    "provedor desligado → google false",
+    "provedor ligado → google true",
+    "falha de leitura (rede) → google false, nunca promete provedor",
+    "resposta HTTP de erro → google false",
+    "corpo sem external → google false",
+    "segunda leitura usa o cache da sessão (uma requisição só)"
    ]
   },
   "src/lib/auth/__tests__/resolve-redirect-target.test.ts": {
@@ -627049,30 +627311,29 @@
   },
   "src/lib/pdf/whitelabel-comparison.ts": {
    "path": "src/lib/pdf/whitelabel-comparison.ts",
-   "lines": 124,
+   "lines": 141,
    "exports": [
     "interface ClientBranding",
     "function fetchClientBranding",
     "function exportWhitelabelComparisonPDF"
    ],
-   "tables": [
-    {
-     "table": "companies",
-     "op": "select"
-    }
-   ],
-   "table_cols": {
-    "companies": [
-     "brand_color",
-     "brand_logo_url",
-     "id",
-     "name"
-    ]
-   },
    "errors": [
     "Área de exportação não encontrada"
    ],
-   "doc": "whitelabel-comparison (C6 #3) — Gera PDF white-label com branding do cliente vinculado. Busca companies.brand_logo_url / brand_color quando há clientId; cai para genérico se ausente."
+   "doc": "whitelabel-comparison (C6 #3) — Gera PDF white-label com branding do cliente vinculado. E048: a marca vem do CRM (pelo cliente escolhido na tela), não mais da tabela local `companies` — que tem 0 linhas, então o PDF saía sempre neutro. A leitura do CRM passa só pela edge `crm-db-bridge` (`selectCrmB …"
+  },
+  "src/lib/pdf/__tests__/whitelabel-comparison.marca.test.ts": {
+   "path": "src/lib/pdf/__tests__/whitelabel-comparison.marca.test.ts",
+   "lines": 62,
+   "is_test": true,
+   "tests": [
+    "fetchClientBranding (E048)",
+    "sem cliente escolhido não consulta o CRM",
+    "traz nome, logo e a primeira cor da marca do CRM",
+    "lê cores_marca quando brand_colors está vazio",
+    "empresa sem nenhum dado de marca devolve null (PDF neutro)",
+    "ponte do CRM fora do ar não derruba a exportação"
+   ]
   },
   "src/lib/personalization/calculators.ts": {
    "path": "src/lib/personalization/calculators.ts",
@@ -635388,7 +635649,7 @@
   },
   "src/pages/auth/Auth.tsx": {
    "path": "src/pages/auth/Auth.tsx",
-   "lines": 890,
+   "lines": 885,
    "exports": [
     "function Auth"
    ],
@@ -635843,7 +636104,7 @@
   },
   "src/pages/clients/ClientDetailPage.tsx": {
    "path": "src/pages/clients/ClientDetailPage.tsx",
-   "lines": 107,
+   "lines": 110,
    "exports": [
     "function ClientDetailPage"
    ]
@@ -635868,6 +636129,15 @@
      "value": "company",
      "kind": "escreve"
     }
+   ]
+  },
+  "src/pages/clients/__tests__/ClientDetailPage.pedidos-champions.test.tsx": {
+   "path": "src/pages/clients/__tests__/ClientDetailPage.pedidos-champions.test.tsx",
+   "lines": 35,
+   "is_test": true,
+   "tests": [
+    "ClientDetailPage — histórico de pedidos sem fonte (E066)",
+    "sem pedidos locais, aponta o Promo Champions em vez de "
    ]
   },
   "src/pages/collections/B2bCollectionDetailPage.tsx": {
@@ -639709,7 +639979,7 @@
     {
      "name": "formatPrice",
      "params": "value: number",
-     "body": "if (typeof value !== 'number' || !Number.isFinite(value)) return 'Sob consulta'; return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);"
+     "body": "if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return 'Sob consulta'; return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);"
     }
    ]
   },
@@ -639730,18 +640000,11 @@
   },
   "src/pages/products/product-match/ProductSearchPanel.tsx": {
    "path": "src/pages/products/product-match/ProductSearchPanel.tsx",
-   "lines": 107,
+   "lines": 104,
    "exports": [
     "function ProductSearchPanel"
    ],
-   "doc": "ProductSearchPanel — Search sidebar extracted from ProductMatchPage.",
-   "calc_fns": [
-    {
-     "name": "formatPrice",
-     "params": "value: number",
-     "body": "return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);"
-    }
-   ]
+   "doc": "ProductSearchPanel — Search sidebar extracted from ProductMatchPage."
   },
   "src/pages/products/seller-carts/CartActionsMenu.tsx": {
    "path": "src/pages/products/seller-carts/CartActionsMenu.tsx",
@@ -708883,10 +709146,72 @@
   }
  },
  "git": {
-  "sha": "9737d17ae479692e24aa9f51c5e9c6ecc7c68f9f",
+  "sha": "3ba557b6990aee6f5649395ba6b5caeccb38ce44",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "3ba557b",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "fix(telas): preço ausente, dado simulado e botões sem efeito (E422) (#6266)",
+    "files": [
+     ".file-size-baseline.json",
+     "src/components/__tests__/telas-verdade-e422.test.tsx",
+     "src/components/admin/ProductsManager.tsx",
+     "src/components/admin/products/ProductVariationAxesConfig.tsx",
+     "src/components/admin/products/sections/ProductPriceSection.tsx",
+     "src/components/auth/OrDivider.tsx",
+     "src/components/bi/BIBriefingMode.tsx",
+     "src/components/bi/BundleSuggestions.tsx",
+     "src/components/bi/ChurnRiskBanner.tsx",
+     "src/components/bi/ClientHealthHero.tsx",
+     "src/components/bi/ClientLookalikes.tsx",
+     "src/components/bi/ClientOverview360.tsx",
+     "src/components/bi/ClientVsIndustryComparison.tsx",
+     "src/components/bi/ExecutiveSummaryButton.tsx",
+     "src/components/bi/SimulatedDataBadge.tsx",
+     "src/components/bi/__tests__/ClientHealthHero.simulado.test.tsx",
+     "src/components/bi/__tests__/ClientOverview360.test.tsx",
+     "src/components/bi/__tests__/avisos-dados-simulados.test.tsx",
+     "src/components/calendar/CommemorativeDateProductsPanel.tsx",
+     "src/components/compare/ComparisonMobileView.tsx",
+     "src/components/compare/OtherSuppliersRow.tsx",
+     "src/components/compare/SimilarProductsRail.tsx",
+     "src/components/compare/SupplierComparisonModal.tsx",
+     "src/components/home/HomeHighlights.tsx",
+     "src/components/kit-builder/KitAIPromptDialog.tsx",
+     "src/components/kit-builder/PersonalizationConfig.tsx",
+     "src/components/kit-builder/kit-summary/KitPricingCard.tsx",
+     "src/components/kit-library/KitTemplatePreviewDialog.tsx",
+     "src/components/pricing/calculator/QuantityComparisonTable.tsx",
+     "src/components/pricing/simulator/MultiEngravingResult.tsx",
+     "src/components/pricing/simulator/ProductSearch.tsx",
+     "src/components/products/ProductHoverPreview.tsx",
+     "src/components/products/SimilarProducts.tsx",
+     "src/components/products/VariantGridMatrix.tsx",
+     "src/components/products/customization/ConfigurationPanel.tsx",
+     "src/components/products/gallery/PromoFlixPlayer.tsx",
+     "src/components/products/share/MessageTemplates.ts",
+     "src/components/search/GlobalSearch.tsx",
+     "src/lib/__tests__/format.test.ts",
+     "src/lib/auth/__tests__/provider-status.test.ts",
+     "src/lib/auth/provider-status.ts",
+     "src/lib/export-collection-pdf.ts",
+     "src/lib/format.ts",
+     "src/lib/pdf/__tests__/whitelabel-comparison.marca.test.ts",
+     "src/lib/pdf/whitelabel-comparison.ts",
+     "src/pages/auth/Auth.tsx",
+     "src/pages/clients/ClientDetailPage.tsx",
+     "src/pages/clients/__tests__/ClientDetailPage.pedidos-champions.test.tsx",
+     "src/pages/magazine/MagazineEditorPage.tsx",
+     "src/pages/products/ComparePage.tsx",
+     "src/pages/products/product-detail/ProductDetailHero.tsx",
+     "src/pages/products/product-match/MatchCards.tsx",
+     "src/pages/products/product-match/ProductSearchPanel.tsx",
+     "src/pages/tools/VisualSearchPage.tsx"
+    ]
+   },
    {
     "sha": "9737d17",
     "date": "2027-01-02",
@@ -709336,21 +709661,16 @@
     "files": [
      ".github/workflows/edge-functions-drift-check.yml"
     ]
-   },
-   {
-    "sha": "5033eef",
-    "date": "2026-12-31",
-    "author": "github-actions[bot]",
-    "subject": "docs(edge-deploy-log): recibo do deploy — run 52891917535 (#6165)",
-    "files": [
-     "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     7
+   ],
+   [
+    ".file-size-baseline.json",
+    3
    ],
    [
     "supabase/baseline/20270102145000_migration_hashes.json",
@@ -709362,10 +709682,6 @@
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
-    2
-   ],
-   [
-    ".file-size-baseline.json",
     2
    ],
    [
@@ -709397,35 +709713,35 @@
     2
    ],
    [
-    "src/hooks/products/useProductStockSyncedAt.ts",
+    "src/components/__tests__/telas-verdade-e422.test.tsx",
     1
    ],
    [
-    "src/hooks/products/useStockAvailability.ts",
+    "src/components/admin/ProductsManager.tsx",
     1
    ],
    [
-    "src/pages/products/product-detail/ProductStockByColor.tsx",
+    "src/components/admin/products/ProductVariationAxesConfig.tsx",
     1
    ],
    [
-    "src/pages/products/product-detail/__tests__/ProductStockByColor.test.tsx",
+    "src/components/admin/products/sections/ProductPriceSection.tsx",
     1
    ],
    [
-    "src/utils/stock-availability.ts",
+    "src/components/auth/OrDivider.tsx",
     1
    ],
    [
-    "supabase/migrations/20270106110000_estoque_sob_consulta_por_variante.sql",
+    "src/components/bi/BIBriefingMode.tsx",
     1
    ],
    [
-    "supabase/rollbacks/20270106110000_rollback.sql",
+    "src/components/bi/BundleSuggestions.tsx",
     1
    ],
    [
-    "src/components/admin/CommercialRulesCard.tsx",
+    "src/components/bi/ChurnRiskBanner.tsx",
     1
    ]
   ]

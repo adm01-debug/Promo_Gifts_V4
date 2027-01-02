@@ -2346,6 +2346,7 @@
    "src/components/ui/input.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/table.tsx",
+   "src/lib/format.ts",
    "src/lib/utils.ts"
   ],
   "src/components/admin/RlsIntegrationTestsDialog.tsx": [
@@ -4399,6 +4400,7 @@
   "src/components/admin/products/sections/ProductPriceSection.tsx": [
    "src/components/admin/products/ProductFormHelpers.tsx",
    "src/components/ui/input.tsx",
+   "src/lib/format.ts",
    "src/lib/utils.ts",
    "src/utils/price-freshness.ts"
   ],
@@ -5458,6 +5460,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/bi/BIBriefingMode.tsx": [
+   "src/components/bi/SimulatedDataBadge.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/scroll-area.tsx",
@@ -5485,6 +5488,7 @@
    "src/components/ui/card.tsx"
   ],
   "src/components/bi/BundleSuggestions.tsx": [
+   "src/components/bi/SimulatedDataBadge.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/select.tsx",
@@ -5550,6 +5554,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/bi/ClientLookalikes.tsx": [
+   "src/components/bi/SimulatedDataBadge.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
@@ -5592,6 +5597,7 @@
   ],
   "src/components/bi/ClientVsIndustryComparison.tsx": [
    "src/components/bi/BISkeletons.tsx",
+   "src/components/bi/SimulatedDataBadge.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/hooks/bi/useClientVsIndustry.ts",
@@ -5623,6 +5629,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/bi/ExecutiveSummaryButton.tsx": [
+   "src/components/bi/SimulatedDataBadge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/dropdown-menu.tsx",
    "src/hooks/bi/useClientAffinity.ts",
@@ -5651,6 +5658,9 @@
    "src/hooks/bi/useIndustryTrends.ts",
    "src/lib/bi/categoryResolver.ts",
    "src/lib/utils.ts"
+  ],
+  "src/components/bi/SimulatedDataBadge.tsx": [
+   "src/components/ui/badge.tsx"
   ],
   "src/components/calendar/CommemorativeDateProductsPanel.tsx": [
    "src/components/ui/badge.tsx",
@@ -6195,6 +6205,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/hooks/comparison/index.ts",
+   "src/lib/format.ts",
    "src/lib/utils.ts",
    "src/types/product-catalog.ts"
   ],
@@ -6256,6 +6267,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/hooks/products/index.ts",
+   "src/lib/format.ts",
    "src/lib/utils.ts",
    "src/types/product-catalog.ts"
   ],
@@ -6272,6 +6284,7 @@
   "src/components/compare/SimilarProductsRail.tsx": [
    "src/components/ui/button.tsx",
    "src/hooks/products/index.ts",
+   "src/lib/format.ts",
    "src/stores/useComparisonStore.ts",
    "src/types/product-catalog.ts"
   ],
@@ -6295,6 +6308,7 @@
    "src/components/ui/tabs.tsx",
    "src/components/ui/tooltip.tsx",
    "src/hooks/products/index.ts",
+   "src/lib/format.ts",
    "src/lib/utils.ts",
    "src/utils/excelExport.ts"
   ],
@@ -7590,6 +7604,7 @@
    "src/components/ui/select.tsx",
    "src/components/ui/textarea.tsx",
    "src/lib/edge/safeInvokeCall.ts",
+   "src/lib/format.ts",
    "src/lib/kit-builder/index.ts"
   ],
   "src/components/kit-builder/KitBoxSwapConfirm.tsx": [
@@ -7821,6 +7836,7 @@
    "src/hooks/mockup/mockupGenerationService.ts",
    "src/hooks/products/index.ts",
    "src/hooks/simulation/index.ts",
+   "src/lib/format.ts",
    "src/lib/kit-builder/area-face.ts",
    "src/lib/kit-builder/index.ts",
    "src/lib/security/sanitize-error.ts",
@@ -7904,6 +7920,7 @@
    "src/components/ui/separator.tsx",
    "src/components/ui/tabs.tsx",
    "src/hooks/kit-builder/useKitCatalogPriceRefresh.ts",
+   "src/lib/format.ts",
    "src/lib/kit-builder/index.ts",
    "src/lib/kit-builder/pricing-availability.ts",
    "src/lib/utils.ts"
@@ -7968,6 +7985,7 @@
    "src/components/ui/dialog.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/hooks/kit-builder/index.ts",
+   "src/lib/format.ts",
    "src/lib/kit-builder/index.ts"
   ],
   "src/components/kit-library/RelatedTemplates.tsx": [
@@ -8905,6 +8923,7 @@
    "src/components/ui/skeleton.tsx",
    "src/components/ui/table.tsx",
    "src/hooks/simulation/useCustomizationPrice.ts",
+   "src/lib/format.ts",
    "src/lib/utils.ts"
   ],
   "src/components/pricing/calculator/TechniqueConfigCard.tsx": [
@@ -8951,6 +8970,7 @@
    "src/components/ui/slider.tsx",
    "src/components/ui/tooltip.tsx",
    "src/hooks/simulation/index.ts",
+   "src/lib/format.ts",
    "src/lib/utils.ts"
   ],
   "src/components/pricing/simulator/ProductSearch.tsx": [
@@ -8961,7 +8981,8 @@
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/truncated-tooltip.tsx",
-   "src/hooks/simulation/index.ts"
+   "src/hooks/simulation/index.ts",
+   "src/lib/format.ts"
   ],
   "src/components/pricing/simulator/ProductVariantSelector.tsx": [
    "src/components/ui/badge.tsx",
@@ -9313,6 +9334,7 @@
    "src/components/ui/tooltip.tsx",
    "src/contexts/ThemeContext.tsx",
    "src/hooks/products/index.ts",
+   "src/lib/format.ts",
    "src/stores/useBadgeVisibilityStore.ts",
    "src/utils/image-utils.ts",
    "src/utils/imageProxy.ts"
@@ -9603,6 +9625,7 @@
    "src/hooks/products/useExternalCategoriesQuery.ts",
    "src/hooks/products/useSimilarProducts.ts",
    "src/hooks/useHorizontalScroll.ts",
+   "src/lib/format.ts",
    "src/lib/utils.ts",
    "src/types/product-catalog.ts",
    "src/utils/image-utils.ts",
@@ -9671,6 +9694,7 @@
    "src/components/products/variant-grid/VariantGridHelpers.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/tooltip.tsx",
+   "src/lib/format.ts",
    "src/lib/utils.ts"
   ],
   "src/components/products/VariantPickerDialog.tsx": [
@@ -9710,6 +9734,7 @@
    "src/hooks/simulation/index.ts",
    "src/lib/db/postgrest.ts",
    "src/lib/external-rpc.ts",
+   "src/lib/format.ts",
    "src/lib/personalization/adapters/index.ts",
    "src/lib/utils.ts"
   ],
@@ -9874,7 +9899,8 @@
    "src/utils/imageProxy.ts"
   ],
   "src/components/products/share/MessageTemplates.ts": [
-   "src/hooks/products/index.ts"
+   "src/hooks/products/index.ts",
+   "src/lib/format.ts"
   ],
   "src/components/products/share/PhotoSelector.tsx": [
    "src/lib/utils.ts"
@@ -10665,6 +10691,7 @@
   "src/components/search/GlobalSearch.tsx": [
    "src/components/ui/badge.tsx",
    "src/integrations/supabase/client.ts",
+   "src/lib/format.ts",
    "src/lib/logger.ts",
    "src/lib/utils.ts"
   ],
@@ -14266,6 +14293,9 @@
    "src/lib/auth/step-up-error.ts",
    "src/lib/edge/safeInvokeCall.ts"
   ],
+  "src/lib/auth/provider-status.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
   "src/lib/auth/resolve-redirect-target.ts": [
    "src/lib/auth/post-login-redirect.ts"
   ],
@@ -14398,7 +14428,8 @@
    "src/lib/sentry.ts"
   ],
   "src/lib/export-collection-pdf.ts": [
-   "src/hooks/products/index.ts"
+   "src/hooks/products/index.ts",
+   "src/lib/format.ts"
   ],
   "src/lib/external-db-prewarm.ts": [
    "src/lib/logger.ts",
@@ -14848,7 +14879,10 @@
    "src/lib/ops/infra-telemetry.ts"
   ],
   "src/lib/pdf/whitelabel-comparison.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/hooks/assistant/useClientBrandSignals.ts",
+   "src/lib/crm-db.ts",
+   "src/lib/logger.ts",
+   "src/types/crm.ts"
   ],
   "src/lib/personalization/adapters/customization-options.adapter.ts": [
    "src/lib/personalization/rpc-contracts.ts",
@@ -16295,6 +16329,7 @@
   "src/pages/auth/Auth.tsx": [
    "src/components/auth/ForgotPasswordForm.tsx",
    "src/components/auth/LegalFooter.tsx",
+   "src/components/auth/OrDivider.tsx",
    "src/components/auth/SocialLoginButtons.tsx",
    "src/components/auth/TurnstileWidget.tsx",
    "src/components/layout/AppLogo.tsx",
@@ -16307,6 +16342,7 @@
    "src/hooks/ui/use-toast.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/auth/oauth-error-messages.ts",
+   "src/lib/auth/provider-status.ts",
    "src/lib/auth/resolve-redirect-target.ts",
    "src/lib/edge/safeInvokeCall.ts",
    "src/lib/logger.ts",
@@ -17608,6 +17644,7 @@
    "src/components/ui/scroll-area.tsx",
    "src/hooks/common/index.ts",
    "src/hooks/products/index.ts",
+   "src/lib/format.ts",
    "src/lib/utils.ts",
    "src/utils/image-utils.ts",
    "src/utils/product-search.ts"
