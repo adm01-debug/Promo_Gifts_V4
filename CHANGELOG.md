@@ -5,6 +5,22 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.33.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.32.0...gifts-store-v1.33.0) (2027-01-02)
+
+
+### Features
+
+* **orcamento:** avisa quando a gravação passa de 50% do item (E745) ([#6270](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6270)) ([189bdba](https://github.com/adm01-debug/Promo_Gifts_V4/commit/189bdba4a861d271bf348cddacc58ad8d529606a))
+
+
+### Bug Fixes
+
+* **db:** ajuste de permissão de leitura (E122) ([#6278](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6278)) ([0b4315e](https://github.com/adm01-debug/Promo_Gifts_V4/commit/0b4315e48a720c5bf1b08698e5825185d5b80b9b))
+* **orcamento:** avisa no item do orçamento quando o produto está acabando (E746) ([#6274](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6274)) ([61f5504](https://github.com/adm01-debug/Promo_Gifts_V4/commit/61f5504d237cd7abb4bc8a1f2da8091d29e92942))
+* **orcamento:** peça colorida volta a ser vendável e o motivo da recusa aparece na tela (E575) ([#6271](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6271)) ([a13cc2f](https://github.com/adm01-debug/Promo_Gifts_V4/commit/a13cc2fa4c69fc473164c967a2d6a2fdaee70905))
+* **orcamento:** sublimação só em peça branca no orçamento e no Kit Maker (E575, rebase da [#6235](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6235)) ([#6267](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6267)) ([4f1bd7a](https://github.com/adm01-debug/Promo_Gifts_V4/commit/4f1bd7ab924f58f0b99fd0bf121ad97f5b028ac7))
+* **quotes:** orçamento é cancelado com histórico, sem exclusão (E687) ([#6268](https://github.com/adm01-debug/Promo_Gifts_V4/issues/6268)) ([54fb20b](https://github.com/adm01-debug/Promo_Gifts_V4/commit/54fb20b6fdf421aba9a86f761e080055a2c71183))
+
 ## [1.32.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.31.0...gifts-store-v1.32.0) (2027-01-02)
 
 
