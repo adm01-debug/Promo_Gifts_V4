@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "189bdba4a861d271bf348cddacc58ad8d529606a",
+  "sha": "a13cc2fa4c69fc473164c967a2d6a2fdaee70905",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2027-01-02 13:32 UTC",
-  "files_total": 13456,
-  "code_files": 11116,
-  "code_lines": 1587715
+  "generated_at": "2027-01-02 13:42 UTC",
+  "files_total": 13459,
+  "code_files": 11119,
+  "code_lines": 1588095
  },
  "version": "1.3.2",
- "facts_hash": "bcb9e1d07989f445",
+ "facts_hash": "a77cfd26c71e01af",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1217,7 +1217,7 @@
   "languages": {
    ".sql": 4348,
    ".ts": 3790,
-   ".tsx": 2466,
+   ".tsx": 2469,
    ".mjs": 478,
    ".py": 35,
    ".js": 7
@@ -193756,7 +193756,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2097,
+  "components_count": 2099,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -198884,7 +198884,7 @@
   {
    "module": "e2e",
    "files": 644,
-   "lines": 78256,
+   "lines": 78255,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -199606,8 +199606,8 @@
   },
   {
    "module": "src/components",
-   "files": 1815,
-   "lines": 337721,
+   "files": 1817,
+   "lines": 338017,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -200551,8 +200551,8 @@
   },
   {
    "module": "src/pages",
-   "files": 493,
-   "lines": 102705,
+   "files": 494,
+   "lines": 102790,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -304278,6 +304278,30 @@
     "name": "não renderiza quando o kit está vazio"
    },
    {
+    "file": "src/components/kit-builder/__tests__/PersonalizationConfig.sublimacao.test.tsx",
+    "name": "E575 — Kit Maker: escolha da gravação"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/PersonalizationConfig.sublimacao.test.tsx",
+    "name": "cor %s: recusa com o motivo na tela e nada é gravado"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/PersonalizationConfig.sublimacao.test.tsx",
+    "name": "cor colorida com outra técnica: aceita como antes"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/PersonalizationConfig.sublimacao.test.tsx",
+    "name": "cor "
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/PersonalizationConfig.sublimacao.test.tsx",
+    "name": "E575 — Kit Maker: troca de cor depois da sublimação"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/PersonalizationConfig.sublimacao.test.tsx",
+    "name": "%s: recusa a cor nova, mantém branca, gravação e total, e avisa"
+   },
+   {
     "file": "src/components/kit-builder/__tests__/PersonalizationPreview.verso.test.tsx",
     "name": "previa de personalizacao - verso sem foto real"
    },
@@ -310583,7 +310607,7 @@
    },
    {
     "file": "src/components/quotes/__tests__/QuoteProductColorSelector.variantPrice.test.tsx",
-    "name": "bloqueia cor nao branca e mostra o aviso"
+    "name": "cor nao branca mostra o aviso e segue vendavel para outra gravacao"
    },
    {
     "file": "src/components/quotes/__tests__/QuoteProductColorSelector.variantPrice.test.tsx",
@@ -310592,6 +310616,26 @@
    {
     "file": "src/components/quotes/__tests__/QuoteProductColorSelector.variantPrice.test.tsx",
     "name": "sem tecnica de sublimacao nao bloqueia cor"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteProductCustomization.sublimacao.test.tsx",
+    "name": "E575 — orçamento: sublimação na tela"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteProductCustomization.sublimacao.test.tsx",
+    "name": "cor %s: recusa com o motivo na tela e não entra no item nem no total"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteProductCustomization.sublimacao.test.tsx",
+    "name": "cor colorida com outra técnica: aceita como antes"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteProductCustomization.sublimacao.test.tsx",
+    "name": "cor "
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteProductCustomization.sublimacao.test.tsx",
+    "name": "reabrir item colorido já gravado com sublimação: avisa e não reaplica"
    },
    {
     "file": "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx",
@@ -338356,6 +338400,18 @@
    {
     "file": "src/pages/kit-builder/__tests__/useKitBuilderQuote.sem-cliente.test.tsx",
     "name": "não avisa de salvamento quando a criação do orçamento falha"
+   },
+   {
+    "file": "src/pages/kit-builder/__tests__/useKitBuilderQuote.sublimacao.test.tsx",
+    "name": "E575 — kit salvo e kit levado ao orçamento"
+   },
+   {
+    "file": "src/pages/kit-builder/__tests__/useKitBuilderQuote.sublimacao.test.tsx",
+    "name": "peça colorida: não salva o kit nem cria o orçamento"
+   },
+   {
+    "file": "src/pages/kit-builder/__tests__/useKitBuilderQuote.sublimacao.test.tsx",
+    "name": "peça branca: salva o kit e cria o orçamento com a gravação"
    },
    {
     "file": "src/pages/magazine/__tests__/MagazineEditorPage.hooksOrder.test.tsx",
@@ -540744,7 +540800,7 @@
   },
   "e2e/flows/p0/critical-audit-validation.spec.ts": {
    "path": "e2e/flows/p0/critical-audit-validation.spec.ts",
-   "lines": 251,
+   "lines": 250,
    "is_test": true,
    "rule_comments": [
     "4. Ao trocar o sort de novo, o viewMode NÃO pode oscilar de volta p/ grid."
@@ -580030,6 +580086,20 @@
     "não renderiza quando o kit está vazio"
    ]
   },
+  "src/components/kit-builder/__tests__/PersonalizationConfig.sublimacao.test.tsx": {
+   "path": "src/components/kit-builder/__tests__/PersonalizationConfig.sublimacao.test.tsx",
+   "lines": 171,
+   "is_test": true,
+   "doc": "E575 — tela do Kit Maker: sublimação só em peça branca. Monta a etapa real de personalização e o estado real do kit (useKitBuilder).",
+   "tests": [
+    "E575 — Kit Maker: escolha da gravação",
+    "cor %s: recusa com o motivo na tela e nada é gravado",
+    "cor colorida com outra técnica: aceita como antes",
+    "cor ",
+    "E575 — Kit Maker: troca de cor depois da sublimação",
+    "%s: recusa a cor nova, mantém branca, gravação e total, e avisa"
+   ]
+  },
   "src/components/kit-builder/__tests__/PersonalizationPreview.verso.test.tsx": {
    "path": "src/components/kit-builder/__tests__/PersonalizationPreview.verso.test.tsx",
    "lines": 74,
@@ -587098,7 +587168,7 @@
   },
   "src/components/products/customization/TechniqueCard.tsx": {
    "path": "src/components/products/customization/TechniqueCard.tsx",
-   "lines": 122,
+   "lines": 125,
    "exports": [
     "function TechniqueCard"
    ],
@@ -588649,7 +588719,7 @@
   },
   "src/components/quotes/QuoteProductColorSelector.tsx": {
    "path": "src/components/quotes/QuoteProductColorSelector.tsx",
-   "lines": 359,
+   "lines": 330,
    "exports": [
     "function QuoteProductColorSelector"
    ],
@@ -589956,7 +590026,7 @@
   },
   "src/components/quotes/__tests__/QuoteProductColorSelector.variantPrice.test.tsx": {
    "path": "src/components/quotes/__tests__/QuoteProductColorSelector.variantPrice.test.tsx",
-   "lines": 147,
+   "lines": 144,
    "is_test": true,
    "tests": [
     "QuoteProductColorSelector — preço por variante",
@@ -589965,9 +590035,29 @@
     "variante unica sem cor vira ",
     "com mais de uma variante, sem cor continua ",
     "E575 - sublimacao so em peca branca",
-    "bloqueia cor nao branca e mostra o aviso",
+    "cor nao branca mostra o aviso e segue vendavel para outra gravacao",
     "permite variante branca",
     "sem tecnica de sublimacao nao bloqueia cor"
+   ]
+  },
+  "src/components/quotes/__tests__/QuoteProductCustomization.sublimacao.test.tsx": {
+   "path": "src/components/quotes/__tests__/QuoteProductCustomization.sublimacao.test.tsx",
+   "lines": 154,
+   "is_test": true,
+   "doc": "E575 — tela do orçamento: sublimação só em peça branca. Monta os componentes reais (personalização → local → cartão da técnica) sobre o estado real dos itens (useQuoteItems); só o catálogo e o preço são fictícios.",
+   "calc_fns": [
+    {
+     "name": "total",
+     "params": "",
+     "body": "calculateQuoteTotals({}, atual).subtotal;"
+    }
+   ],
+   "tests": [
+    "E575 — orçamento: sublimação na tela",
+    "cor %s: recusa com o motivo na tela e não entra no item nem no total",
+    "cor colorida com outra técnica: aceita como antes",
+    "cor ",
+    "reabrir item colorido já gravado com sublimação: avisa e não reaplica"
    ]
   },
   "src/components/quotes/__tests__/QuoteSendToClientButton.test.tsx": {
@@ -637362,6 +637452,17 @@
     "avisa também quando o nome do cliente é só espaço em branco",
     "não avisa quando o cliente foi informado",
     "não avisa de salvamento quando a criação do orçamento falha"
+   ]
+  },
+  "src/pages/kit-builder/__tests__/useKitBuilderQuote.sublimacao.test.tsx": {
+   "path": "src/pages/kit-builder/__tests__/useKitBuilderQuote.sublimacao.test.tsx",
+   "lines": 85,
+   "is_test": true,
+   "doc": "E575 — salvar o kit e levar o kit ao orçamento: sublimação só em peça branca.",
+   "tests": [
+    "E575 — kit salvo e kit levado ao orçamento",
+    "peça colorida: não salva o kit nem cria o orçamento",
+    "peça branca: salva o kit e cria o orçamento com a gravação"
    ]
   },
   "src/pages/magazine/MagazineEditorPage.tsx": {
@@ -709557,10 +709658,28 @@
   }
  },
  "git": {
-  "sha": "189bdba4a861d271bf348cddacc58ad8d529606a",
+  "sha": "a13cc2fa4c69fc473164c967a2d6a2fdaee70905",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "a13cc2f",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "fix(orcamento): peça colorida volta a ser vendável e o motivo da recusa aparece na tela (E575) (#6271)",
+    "files": [
+     "docs/evidence/e575-sublimacao-so-branca/kit-maker.png",
+     "docs/evidence/e575-sublimacao-so-branca/orcamento.png",
+     "e2e/flows/p0/critical-audit-validation.spec.ts",
+     "src/components/kit-builder/PersonalizationConfig.tsx",
+     "src/components/kit-builder/__tests__/PersonalizationConfig.sublimacao.test.tsx",
+     "src/components/products/customization/TechniqueCard.tsx",
+     "src/components/quotes/QuoteProductColorSelector.tsx",
+     "src/components/quotes/__tests__/QuoteProductColorSelector.variantPrice.test.tsx",
+     "src/components/quotes/__tests__/QuoteProductCustomization.sublimacao.test.tsx",
+     "src/pages/kit-builder/__tests__/useKitBuilderQuote.sublimacao.test.tsx"
+    ]
+   },
    {
     "sha": "189bdba",
     "date": "2027-01-02",
@@ -710055,16 +710174,6 @@
      "tests/scripts/fuzz-testing.test.mjs",
      "tests/scripts/live-gates-credentials.test.mjs"
     ]
-   },
-   {
-    "sha": "cc30752",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(edge): falha no retorno do Champions avisa no sino (#6184)",
-    "files": [
-     "supabase/functions/crm-callback-alerts/index.test.ts",
-     "supabase/functions/crm-callback-alerts/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -710077,6 +710186,10 @@
     4
    ],
    [
+    "src/components/kit-builder/PersonalizationConfig.tsx",
+    3
+   ],
+   [
     "src/hooks/quotes/useQuoteBuilderState.ts",
     3
    ],
@@ -710085,11 +710198,23 @@
     3
    ],
    [
-    "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
+    "e2e/flows/p0/critical-audit-validation.spec.ts",
     2
    ],
    [
-    "src/components/kit-builder/PersonalizationConfig.tsx",
+    "src/components/products/customization/TechniqueCard.tsx",
+    2
+   ],
+   [
+    "src/components/quotes/QuoteProductColorSelector.tsx",
+    2
+   ],
+   [
+    "src/components/quotes/__tests__/QuoteProductColorSelector.variantPrice.test.tsx",
+    2
+   ],
+   [
+    "src/hooks/quotes/__tests__/precoServidor.db.test.ts",
     2
    ],
    [
@@ -710113,39 +710238,23 @@
     2
    ],
    [
-    "docs/evidencias/E745/item-abaixo.png",
+    "docs/evidence/e575-sublimacao-so-branca/kit-maker.png",
     1
    ],
    [
-    "docs/evidencias/E745/item-acima.png",
+    "docs/evidence/e575-sublimacao-so-branca/orcamento.png",
     1
    ],
    [
-    "src/components/quotes/EngravingRatioAlert.tsx",
+    "src/components/kit-builder/__tests__/PersonalizationConfig.sublimacao.test.tsx",
     1
    ],
    [
-    "src/components/quotes/QuoteBuilderSummaryItems.tsx",
+    "src/components/quotes/__tests__/QuoteProductCustomization.sublimacao.test.tsx",
     1
    ],
    [
-    "src/components/quotes/QuoteItemsList.tsx",
-    1
-   ],
-   [
-    "src/components/quotes/__tests__/EngravingRatioAlert.render.test.tsx",
-    1
-   ],
-   [
-    "src/lib/quotes/__tests__/engravingRatio.test.ts",
-    1
-   ],
-   [
-    "src/lib/quotes/engravingRatio.ts",
-    1
-   ],
-   [
-    "src/components/products/ProductCustomizationOptions.tsx",
+    "src/pages/kit-builder/__tests__/useKitBuilderQuote.sublimacao.test.tsx",
     1
    ]
   ]

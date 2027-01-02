@@ -14916,7 +14916,7 @@
     "TechniqueCard"
    ],
    "export_default": null,
-   "linhas": 122,
+   "linhas": 125,
    "dominio": "components/products",
    "hooks_locais": [],
    "tabelas": [],
@@ -17157,7 +17157,7 @@
     "QuoteProductColorSelector"
    ],
    "export_default": null,
-   "linhas": 359,
+   "linhas": 330,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useExternalVariantStock",

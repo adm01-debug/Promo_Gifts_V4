@@ -9366,7 +9366,7 @@
   {
    "modulo": "components/kit-builder",
    "arquivos": 55,
-   "testes": 12,
+   "testes": 13,
    "linhas": 11476,
    "itens_menu": [],
    "telas": [],
@@ -14477,7 +14477,7 @@
    "modulo": "components/products",
    "arquivos": 120,
    "testes": 64,
-   "linhas": 28107,
+   "linhas": 28110,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -15513,8 +15513,8 @@
   {
    "modulo": "components/quotes",
    "arquivos": 73,
-   "testes": 52,
-   "linhas": 14824,
+   "testes": 53,
+   "linhas": 14795,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -37225,7 +37225,7 @@
   {
    "modulo": "pages/kit-builder",
    "arquivos": 5,
-   "testes": 3,
+   "testes": 4,
    "linhas": 1868,
    "itens_menu": [
     "Meus Kits"

@@ -934,7 +934,7 @@
     "services",
     "utils"
    ],
-   "coberto_por_testes": 52,
+   "coberto_por_testes": 53,
    "orfao": false
   },
   {
@@ -6297,7 +6297,7 @@
     "pages/kit-builder",
     "utils"
    ],
-   "coberto_por_testes": 55,
+   "coberto_por_testes": 57,
    "orfao": false
   },
   {
@@ -6404,7 +6404,7 @@
     "lib/kit-builder",
     "pages/kit-builder"
    ],
-   "coberto_por_testes": 6,
+   "coberto_por_testes": 7,
    "orfao": false
   },
   {
@@ -8496,7 +8496,7 @@
     "lib/kit-builder",
     "pages/kit-builder"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 4,
    "orfao": false
   },
   {

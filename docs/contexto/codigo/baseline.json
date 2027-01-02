@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "189bdba4a861d271bf348cddacc58ad8d529606a",
+  "commit": "a13cc2fa4c69fc473164c967a2d6a2fdaee70905",
   "branch": "main",
-  "data_commit": "2027-01-02T10:30:05-03:00",
+  "data_commit": "2027-01-02T10:40:52-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "a13cc2fa",
+    "data": "2027-01-02",
+    "assunto": "fix(orcamento): peça colorida volta a ser vendável e o motivo da recusa aparece na tela (E575) (#6271)"
+   },
    {
     "sha": "189bdba4",
     "data": "2027-01-02",
@@ -126,14 +131,9 @@
     "sha": "0acd2875",
     "data": "2026-12-31",
     "assunto": "fix(db): devolve leitura da prata para supervisor+ (pad_authenticated_read e pad_var_authenticated_read) (#6220)"
-   },
-   {
-    "sha": "d70ed94a",
-    "data": "2026-12-31",
-    "assunto": "fix(db): tira 20270102120000 das listas do baseline 20270102145000 (E40) (#6219)"
    }
   ],
-  "arquivos_mudados_7d": 881,
+  "arquivos_mudados_7d": 886,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/components/products",
-    "mudancas": 212
+    "mudancas": 213
    },
    {
     "pasta": "src/hooks/products",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 188
+    "mudancas": 191
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -192,14 +192,14 @@
     "mudancas": 86
    },
    {
-    "pasta": "src/components/ui",
-    "mudancas": 79
+    "pasta": "src/components/kit-builder",
+    "mudancas": 80
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 78
+    "mudancas": 77
    },
    {
     "arquivo": "package.json",
@@ -258,6 +258,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "e2e/flows/p0/critical-audit-validation.spec.ts",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/components/quotes/QuoteSendToClientButton.tsx",
     "mudancas": 6
    },
@@ -282,19 +286,15 @@
     "mudancas": 5
    },
    {
-    "arquivo": "e2e/flows/p0/critical-audit-validation.spec.ts",
-    "mudancas": 5
-   },
-   {
     "arquivo": "scripts/drift-baseline.mjs",
     "mudancas": 5
    },
    {
-    "arquivo": "src/components/layout/SidebarReorganized.tsx",
+    "arquivo": "src/components/kit-builder/PersonalizationConfig.tsx",
     "mudancas": 5
    },
    {
-    "arquivo": "src/components/quotes/QuoteBuilderSummaryPricing.tsx",
+    "arquivo": "src/components/layout/SidebarReorganized.tsx",
     "mudancas": 5
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13525,
-  "arquivos_codigo": 6771,
-  "linhas_codigo": 1221949,
+  "arquivos_total": 13530,
+  "arquivos_codigo": 6774,
+  "linhas_codigo": 1222329,
   "rotas": 178,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 660,
   "migrations": 3499,
   "cron_jobs": 195,
-  "testes": 3244,
+  "testes": 3247,
   "workflows": 97,
   "scripts": 311,
   "docs_md": 1769
@@ -564,7 +564,7 @@
   },
   "e2e/flows": {
    "arquivos": 186,
-   "linhas": 26261
+   "linhas": 26260
   },
   "e2e/freight": {
    "arquivos": 1,
@@ -2019,8 +2019,8 @@
    "linhas": 133
   },
   "src/components": {
-   "arquivos": 1815,
-   "linhas": 337722
+   "arquivos": 1817,
+   "linhas": 338018
   },
   "src/config": {
    "arquivos": 1,
@@ -2063,8 +2063,8 @@
    "linhas": 72
   },
   "src/pages": {
-   "arquivos": 493,
-   "linhas": 102705
+   "arquivos": 494,
+   "linhas": 102790
   },
   "src/routes": {
    "arquivos": 18,

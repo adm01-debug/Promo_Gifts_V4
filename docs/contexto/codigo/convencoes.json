@@ -23,8 +23,8 @@
    "src/services (26)"
   ],
   "testes": [
+   "co-localizado (__tests__) (1177)",
    "tests/ (1177)",
-   "co-localizado (__tests__) (1174)",
    "e2e/ (642)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(orcamento): peça colorida volta a ser vendável e o motivo da recusa aparece na tela (E575) (#6271)",
    "feat(orcamento): avisa quando a gravação passa de 50% do item (E745) (#6270)",
    "fix(orcamento): sublimação só em peça branca no orçamento e no Kit Maker (E575, rebase da #6235) (#6267)",
    "chore(main): release gifts-store 1.32.0 (#6186)",
-   "fix(observabilidade): túnel do Sentry em dev/teste via VITE_SENTRY_TUNNEL_URL (E159) (#6231)",
-   "fix: envio do orçamento não falha quando registrar_envio_orcamento ainda não existe no banco (#6226)"
+   "fix(observabilidade): túnel do Sentry em dev/teste via VITE_SENTRY_TUNNEL_URL (E159) (#6231)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

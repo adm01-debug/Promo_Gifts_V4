@@ -18,7 +18,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 580
+   "importado_por": 581
   },
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -66,7 +66,7 @@
   },
   {
    "arquivo": "src/lib/kit-builder/index.ts",
-   "importado_por": 138
+   "importado_por": 140
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
@@ -130,7 +130,7 @@
   },
   {
    "arquivo": "src/hooks/quotes/index.ts",
-   "importado_por": 63
+   "importado_por": 64
   },
   {
    "arquivo": "src/components/ui/ConfirmDialog.tsx",
