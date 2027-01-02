@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "44795815d4a14d55e0578e14718143248cc96a25",
+  "sha": "b1163ef58a30f51309b9890114d80c0cad5b895c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2027-01-02 06:13 UTC",
-  "files_total": 13423,
-  "code_files": 11084,
-  "code_lines": 1584917
+  "generated_at": "2027-01-02 07:29 UTC",
+  "files_total": 13425,
+  "code_files": 11086,
+  "code_lines": 1585104
  },
  "version": "1.3.2",
- "facts_hash": "5dc0558236df58af",
+ "facts_hash": "cb4869fc6a242ffa",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1216,7 +1216,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4339,
-   ".ts": 3778,
+   ".ts": 3780,
    ".tsx": 2455,
    ".mjs": 478,
    ".py": 35,
@@ -186513,7 +186513,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 200
+    "deps_count": 201
    },
    {
     "path": "",
@@ -200458,7 +200458,7 @@
   {
    "module": "src/pages",
    "files": 490,
-   "lines": 102410,
+   "lines": 102411,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -201100,8 +201100,8 @@
   },
   {
    "module": "src/utils",
-   "files": 64,
-   "lines": 9541,
+   "files": 66,
+   "lines": 9725,
    "tables": [],
    "exports": [
     "br-schemas.ts: cpfOptionalSchema, cepOptionalSchema, phoneBrOptionalSchema, assertPersistableCpf, assertPersistableCep, assertPersistablePhoneBr",
@@ -201120,6 +201120,7 @@
     "imageProxy.ts: getProxiedImageUrl, needsProxy, deriveOriginalUrl, deriveSpotOriginalUrlFromWorker",
     "kitPdfFooter.ts: drawFooter",
     "kitPdfGenerator.ts: generateKitPDF, downloadKitPDF, exportKitPdf",
+    "kitPdfHeader.ts: KitPdfClient, drawHeader",
     "kitPdfPrimitives.ts: RgbColor, PRIMARY, GRAY_800, GRAY_500, WHITE, PERSONALIZATION",
     "laser-logo-processor.ts: LaserToneConfig, processLogoForLaser, processLogoForSerigrafia",
     "masks.ts: normalizeCnpj, isNormalizedCnpj, maskCnpj, maskPhone, validateCnpj, maskCep",
@@ -201193,6 +201194,7 @@
     "src/utils/imageProxy.ts",
     "src/utils/kitPdfFooter.ts",
     "src/utils/kitPdfGenerator.ts",
+    "src/utils/kitPdfHeader.ts",
     "src/utils/kitPdfPrimitives.ts",
     "src/utils/laser-logo-processor.ts",
     "src/utils/masks.test.ts",
@@ -201228,6 +201230,7 @@
     "src/utils/__tests__/color-matching.test.ts",
     "src/utils/__tests__/image-utils.blurhash.test.ts",
     "src/utils/__tests__/image-utils.fuzz.test.ts",
+    "src/utils/__tests__/kitPdfClienteReal.test.ts",
     "src/utils/__tests__/kitPdfGenerator.test.ts",
     "src/utils/__tests__/product-sorting.test.ts",
     "src/utils/__tests__/quote-number.adversarial.test.ts",
@@ -201818,7 +201821,7 @@
   {
    "module": "tests",
    "files": 1256,
-   "lines": 199328,
+   "lines": 199330,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -231548,6 +231551,10 @@
     "text": "`pricing.productsPrice` e o que a linha de produtos deve mostrar."
    },
    {
+    "file": "src/utils/kitPdfHeader.ts",
+    "text": "`kitPdfGenerator.ts` por causa do limite de 500 linhas por arquivo."
+   },
+   {
     "file": "src/utils/kitPdfPrimitives.ts",
     "text": "* Mora em arquivo próprio porque `kitPdfGenerator.ts` encostou no limite de 500"
    },
@@ -261186,6 +261193,16 @@
     "value": "'promo-brindes-images.adm01.workers.dev'"
    },
    {
+    "file": "src/utils/kitPdfHeader.ts",
+    "name": "LARGURA_UTIL",
+    "value": "182"
+   },
+   {
+    "file": "src/utils/kitPdfHeader.ts",
+    "name": "ENTRELINHA",
+    "value": "4.2"
+   },
+   {
     "file": "src/utils/laser-logo-processor.ts",
     "name": "WHITE_THRESHOLD",
     "value": "220"
@@ -280010,7 +280027,7 @@
     "file": "src/utils/kitPdfGenerator.ts",
     "name": "generateKitPDF",
     "params": "options: KitPdfOptions",
-    "body": "const { kitState, kitQuantity } = options; const kitName = options.kitName?.trim() || kitState.name.trim() || 'Kit Personalizado'; const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' }); let y = drawHeader(doc, kitName, options.orgName, kitState.identity); // KPI cards y = drawKpiCards(doc, kitState, kitQuantity, y); // Composition section y = drawSectionTitle(doc, 'Composição do Kit', y); y = drawCompositionTable(doc, kitState, y); // Box info line if (kitState.box) { doc. …"
+    "body": "const { kitState, kitQuantity } = options; const kitName = options.kitName?.trim() || kitState.name.trim() || 'Kit Personalizado'; const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' }); let y = drawHeader(doc, kitName, options.orgName, kitState.identity, options.cliente); // KPI cards y = drawKpiCards(doc, kitState, kitQuantity, y); // Composition section y = drawSectionTitle(doc, 'Composição do Kit', y); y = drawCompositionTable(doc, kitState, y); // Box info line if (kit …"
    },
    {
     "file": "src/utils/masks.ts",
@@ -345467,6 +345484,34 @@
    {
     "file": "src/utils/__tests__/image-utils.fuzz.test.ts",
     "name": "cores = supplier_codes numéricos únicos ordenados; thumbnail/hero priorizam main>gallery"
+   },
+   {
+    "file": "src/utils/__tests__/kitPdfClienteReal.test.ts",
+    "name": "PDF do kit — cliente escolhido (E747)"
+   },
+   {
+    "file": "src/utils/__tests__/kitPdfClienteReal.test.ts",
+    "name": "traz o nome uma única vez"
+   },
+   {
+    "file": "src/utils/__tests__/kitPdfClienteReal.test.ts",
+    "name": "com contato digitado, a empresa escolhida continua no PDF"
+   },
+   {
+    "file": "src/utils/__tests__/kitPdfClienteReal.test.ts",
+    "name": "sem cliente o restante do documento é igual"
+   },
+   {
+    "file": "src/utils/__tests__/kitPdfClienteReal.test.ts",
+    "name": "nome longo com acentos, "
+   },
+   {
+    "file": "src/utils/__tests__/kitPdfClienteReal.test.ts",
+    "name": "nome maior que duas linhas é abreviado com reticências"
+   },
+   {
+    "file": "src/utils/__tests__/kitPdfClienteReal.test.ts",
+    "name": "troca e remoção de cliente: cada PDF só com o próprio"
    },
    {
     "file": "src/utils/__tests__/kitPdfGenerator.test.ts",
@@ -636065,7 +636110,7 @@
   },
   "src/pages/kit-builder/KitBuilderPage.tsx": {
    "path": "src/pages/kit-builder/KitBuilderPage.tsx",
-   "lines": 523,
+   "lines": 524,
    "exports": [
     "function KitBuilderPage"
    ],
@@ -647172,7 +647217,7 @@
   },
   "src/utils/kitPdfGenerator.ts": {
    "path": "src/utils/kitPdfGenerator.ts",
-   "lines": 501,
+   "lines": 455,
    "exports": [
     "function generateKitPDF",
     "function downloadKitPDF",
@@ -647195,9 +647240,31 @@
     {
      "name": "generateKitPDF",
      "params": "options: KitPdfOptions",
-     "body": "const { kitState, kitQuantity } = options; const kitName = options.kitName?.trim() || kitState.name.trim() || 'Kit Personalizado'; const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' }); let y = drawHeader(doc, kitName, options.orgName, kitState.identity); // KPI cards y = drawKpiCards(doc, kitState, kitQuantity, y); // Composition section y = drawSectionTitle(doc, 'Composição do Kit', y); y = drawCompositionTable(doc, kitState, y); // Box info line if (kitState.box) { doc. …"
+     "body": "const { kitState, kitQuantity } = options; const kitName = options.kitName?.trim() || kitState.name.trim() || 'Kit Personalizado'; const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' }); let y = drawHeader(doc, kitName, options.orgName, kitState.identity, options.cliente); // KPI cards y = drawKpiCards(doc, kitState, kitQuantity, y); // Composition section y = drawSectionTitle(doc, 'Composição do Kit', y); y = drawCompositionTable(doc, kitState, y); // Box info line if (kit …"
     }
    ]
+  },
+  "src/utils/kitPdfHeader.ts": {
+   "path": "src/utils/kitPdfHeader.ts",
+   "lines": 98,
+   "exports": [
+    "interface KitPdfClient",
+    "function drawHeader"
+   ],
+   "params": [
+    {
+     "name": "LARGURA_UTIL",
+     "value": "182"
+    },
+    {
+     "name": "ENTRELINHA",
+     "value": "4.2"
+    }
+   ],
+   "rule_comments": [
+    "`kitPdfGenerator.ts` por causa do limite de 500 linhas por arquivo."
+   ],
+   "doc": "Cabeçalho do PDF do kit, com o cliente escolhido (E747). Mora fora de `kitPdfGenerator.ts` por causa do limite de 500 linhas por arquivo."
   },
   "src/utils/kitPdfPrimitives.ts": {
    "path": "src/utils/kitPdfPrimitives.ts",
@@ -648172,6 +648239,43 @@
     "sem técnicos; sem duplicatas; hero (main) sempre primeiro quando existe",
     "getAvailableColors / getColorThumbnail / getColorHeroImage — 100 conjuntos",
     "cores = supplier_codes numéricos únicos ordenados; thumbnail/hero priorizam main>gallery"
+   ]
+  },
+  "src/utils/__tests__/kitPdfClienteReal.test.ts": {
+   "path": "src/utils/__tests__/kitPdfClienteReal.test.ts",
+   "lines": 132,
+   "is_test": true,
+   "params": [
+    {
+     "name": "PT_POR_MM",
+     "value": "72"
+    },
+    {
+     "name": "ALTURA_A4_MM",
+     "value": "297"
+    }
+   ],
+   "doc": "E747 — o nome do cliente escolhido sai no PDF do kit. Sem mock do jsPDF: gera o arquivo pelo gerador real e lê o texto gravado nele.",
+   "calc_fns": [
+    {
+     "name": "gerar",
+     "params": "cliente?: KitPdfClient | null",
+     "body": "const pdf = await lerArquivo(generateKitPDF({ kitState, kitQuantity: 1, cliente })); // Cada texto é \"<x> <y> Td\" seguido de \"(texto) Tj\"; y em pontos, de baixo para cima. const textos = [...pdf.matchAll(/([\\d.]+) ([\\d.]+) Td\\n\\(((?:\\\\.|[^\\\\)])*)\\) Tj/g)].map((m) => ({ texto: m[3].replace(/\\\\([\\\\()])/g, '$1'), yMm: ALTURA_A4_MM - Number(m[2]) / PT_POR_MM, })); return { textos, corrido: textos.map((t) => t.texto).join('\\n') };"
+    },
+    {
+     "name": "yPreco",
+     "params": "t: typeof textos",
+     "body": "t.find((x) => x.texto === 'Detalhamento de Preços')?.yMm;"
+    }
+   ],
+   "tests": [
+    "PDF do kit — cliente escolhido (E747)",
+    "traz o nome uma única vez",
+    "com contato digitado, a empresa escolhida continua no PDF",
+    "sem cliente o restante do documento é igual",
+    "nome longo com acentos, ",
+    "nome maior que duas linhas é abreviado com reticências",
+    "troca e remoção de cliente: cada PDF só com o próprio"
    ]
   },
   "src/utils/__tests__/kitPdfGenerator.test.ts": {
@@ -685905,7 +686009,7 @@
   },
   "tests/components/pages/KitBuilderPage.test.tsx": {
    "path": "tests/components/pages/KitBuilderPage.test.tsx",
-   "lines": 471,
+   "lines": 473,
    "is_test": true,
    "errors": [
     "${name}.${prop} não foi passado",
@@ -708405,10 +708509,23 @@
   }
  },
  "git": {
-  "sha": "44795815d4a14d55e0578e14718143248cc96a25",
+  "sha": "b1163ef58a30f51309b9890114d80c0cad5b895c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "b1163ef",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "fix(kit): nome do cliente volta ao PDF do kit (E747) (#6255)",
+    "files": [
+     "src/pages/kit-builder/KitBuilderPage.tsx",
+     "src/utils/__tests__/kitPdfClienteReal.test.ts",
+     "src/utils/kitPdfGenerator.ts",
+     "src/utils/kitPdfHeader.ts",
+     "tests/components/pages/KitBuilderPage.test.tsx"
+    ]
+   },
    {
     "sha": "4479581",
     "date": "2027-01-02",
@@ -708823,20 +708940,6 @@
      "supabase/arquivo/banco-orcamento-lote2-20261231/20270103214000_rollback.sql",
      "supabase/arquivo/banco-orcamento-lote2-20261231/LEIA.md"
     ]
-   },
-   {
-    "sha": "1dd31f2",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "chore(db): arquiva as 5 migrations do orcamento que tirariam o que roda hoje (#6173)",
-    "files": [
-     "supabase/arquivo/banco-orcamento-20261231/20270103200000_descontinuados_margem_e_fila_de_avisos.sql",
-     "supabase/arquivo/banco-orcamento-20261231/20270103205600_coordenador_decide_desconto.sql",
-     "supabase/arquivo/banco-orcamento-20261231/20270103212000_coleta_do_catalogo_spot_em_dois_passos.sql",
-     "supabase/arquivo/banco-orcamento-20261231/20270103215500_custo_da_embalagem_fora_da_leitura.sql",
-     "supabase/arquivo/banco-orcamento-20261231/20270103221000_gravacao_do_fornecedor.sql",
-     "supabase/arquivo/banco-orcamento-20261231/LEIA.md"
-    ]
    }
   ],
   "hot_files": [
@@ -708863,6 +708966,26 @@
    [
     "supabase/baseline/drift-allowlist.txt",
     2
+   ],
+   [
+    "src/pages/kit-builder/KitBuilderPage.tsx",
+    1
+   ],
+   [
+    "src/utils/__tests__/kitPdfClienteReal.test.ts",
+    1
+   ],
+   [
+    "src/utils/kitPdfGenerator.ts",
+    1
+   ],
+   [
+    "src/utils/kitPdfHeader.ts",
+    1
+   ],
+   [
+    "tests/components/pages/KitBuilderPage.test.tsx",
+    1
    ],
    [
     "src/components/pdf/proposal/__tests__/ProposalProductTable.gravacao-minimo.test.tsx",
@@ -708898,26 +709021,6 @@
    ],
    [
     "src/hooks/quotes/useQuoteBuilderState.ts",
-    1
-   ],
-   [
-    "src/logic/quotes/calculations.ts",
-    1
-   ],
-   [
-    "supabase/rollbacks/20270105150000_rollback.sql",
-    1
-   ],
-   [
-    "scripts/check-migrations-sync-log-gate.mjs",
-    1
-   ],
-   [
-    "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql",
     1
    ]
   ]

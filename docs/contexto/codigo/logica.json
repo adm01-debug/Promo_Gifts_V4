@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 453,
+ "total": 454,
  "por_camada": {
   "api": 4,
   "config": 1,
@@ -11,7 +11,7 @@
   "python": 15,
   "services": 26,
   "stores": 9,
-  "utils": 35
+  "utils": 36
  },
  "arquivos": [
   {
@@ -6256,7 +6256,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 82,
+   "usado_por": 83,
    "usado_por_modulos": [
     "components/dashboard",
     "components/kit-builder",
@@ -6267,7 +6267,7 @@
     "pages/kit-builder",
     "utils"
    ],
-   "coberto_por_testes": 54,
+   "coberto_por_testes": 55,
    "orfao": false
   },
   {
@@ -13237,7 +13237,7 @@
     "generateKitPDF"
    ],
    "export_default": null,
-   "linhas": 501,
+   "linhas": 455,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -13254,7 +13254,33 @@
    "usado_por_modulos": [
     "pages/kit-builder"
    ],
-   "coberto_por_testes": 3,
+   "coberto_por_testes": 4,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/utils/kitPdfHeader.ts",
+   "camada": "utils",
+   "exports": [
+    "KitPdfClient",
+    "drawHeader"
+   ],
+   "export_default": null,
+   "linhas": 98,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [
+    "jspdf"
+   ],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "utils"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -13284,7 +13310,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
     "utils"
    ],

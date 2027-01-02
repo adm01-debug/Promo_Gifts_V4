@@ -37036,7 +37036,7 @@
    "modulo": "pages/kit-builder",
    "arquivos": 5,
    "testes": 3,
-   "linhas": 1843,
+   "linhas": 1844,
    "itens_menu": [
     "Meus Kits"
    ],
@@ -43131,9 +43131,9 @@
   },
   {
    "modulo": "utils",
-   "arquivos": 36,
+   "arquivos": 37,
    "testes": 4,
-   "linhas": 5858,
+   "linhas": 5910,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -43651,7 +43651,7 @@
   {
    "modulo": "utils/__tests__",
    "arquivos": 0,
-   "testes": 24,
+   "testes": 25,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

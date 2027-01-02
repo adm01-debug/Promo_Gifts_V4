@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 3233,
+ "total": 3234,
  "por_tipo": {
   "contrato": 83,
   "e2e": 685,
   "pytest": 19,
   "qa": 17,
-  "unit": 2429
+  "unit": 2430
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 1161
+   "arquivos": 1162
   },
   {
    "padrao": "e2e/",
@@ -16821,6 +16821,17 @@
    "casos": 18
   },
   {
+   "arquivo": "src/utils/__tests__/kitPdfClienteReal.test.ts",
+   "tipo": "unit",
+   "linhas": 132,
+   "testa": [
+    "src/lib/kit-builder/index.ts",
+    "src/utils/kitPdfGenerator.ts",
+    "src/utils/kitPdfHeader.ts"
+   ],
+   "casos": 7
+  },
+  {
    "arquivo": "src/utils/__tests__/kitPdfGenerator.test.ts",
    "tipo": "unit",
    "linhas": 315,
@@ -19377,7 +19388,7 @@
   {
    "arquivo": "tests/components/pages/KitBuilderPage.test.tsx",
    "tipo": "unit",
-   "linhas": 471,
+   "linhas": 473,
    "testa": [
     "src/pages/kit-builder/KitBuilderPage.tsx"
    ],
@@ -29047,7 +29058,7 @@
   "src/lib/kit-builder/box-recommendations.ts": 1,
   "src/lib/kit-builder/box-swap.ts": 1,
   "src/lib/kit-builder/dimension-input.ts": 1,
-  "src/lib/kit-builder/index.ts": 54,
+  "src/lib/kit-builder/index.ts": 55,
   "src/lib/kit-builder/item-sort.ts": 1,
   "src/lib/kit-builder/merge-ai-composition.ts": 1,
   "src/lib/kit-builder/money.ts": 1,
@@ -29388,7 +29399,8 @@
   "src/utils/currency.ts": 1,
   "src/utils/image-utils.ts": 4,
   "src/utils/imageProxy.ts": 1,
-  "src/utils/kitPdfGenerator.ts": 3,
+  "src/utils/kitPdfGenerator.ts": 4,
+  "src/utils/kitPdfHeader.ts": 1,
   "src/utils/laser-logo-processor.ts": 1,
   "src/utils/masks.ts": 10,
   "src/utils/price-freshness.ts": 7,

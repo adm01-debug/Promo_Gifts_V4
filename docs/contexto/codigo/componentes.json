@@ -22246,7 +22246,7 @@
     "KitBuilderPage"
    ],
    "export_default": "KitBuilderPage",
-   "linhas": 523,
+   "linhas": 524,
    "dominio": "pages/kit-builder",
    "hooks_locais": [
     "useKitBoxSwapConfirm",
