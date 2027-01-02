@@ -71,12 +71,12 @@ export function ProductStockByColor({
                 stock >= 1000 ? `${(stock / 1000).toFixed(1)}k` : stock.toLocaleString('pt-BR');
               let fullText = `${stock.toLocaleString('pt-BR')} un.`;
               let ariaText = `${stock} unidades`;
-              if (isConsult) chipText = fullText = ariaText = 'Sob consulta';
+              if (isConsult) [chipText, fullText, ariaText] = Array<string>(3).fill('Sob consulta');
               else if (stock === 0 && consultStatus === 'ready')
-                chipText = fullText = ariaText = 'Sem estoque';
+                [chipText, fullText, ariaText] = Array<string>(3).fill('Sem estoque');
               else if (stock === 0 && consultStatus !== 'unsupported') {
                 chipText = consultStatus === 'loading' ? '…' : '—';
-                fullText = ariaText = 'estoque não conferido';
+                [fullText, ariaText] = Array<string>(2).fill('estoque não conferido');
               }
               const isZero =
                 !isConsult &&
